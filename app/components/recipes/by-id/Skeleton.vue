@@ -35,7 +35,7 @@ const steps = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-3/4', 'w-2/3']
     <div class="flex flex-col sm:grid sm:grid-cols-2 gap-6 items-start">
       <!-- Image -->
       <div
-        class="w-full aspect-[4/3] max-h-96 rounded-lg border border-gray-200 dark:border-neutral-800 bg-elevated animate-pulse"
+        class="w-full aspect-[4/3] max-h-80 sm:max-h-[28rem] rounded-lg border border-gray-200 dark:border-neutral-800 bg-elevated animate-pulse"
       />
 
       <!-- Markdown content -->
