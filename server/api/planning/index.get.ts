@@ -17,9 +17,11 @@ export default defineEventHandler(async (event) => {
   if (!params.date_end || !params.date_end) {
     throw new Error('Missing params date start or date end')
   }
+  // The planning only shows the recipe name, so the full recipe
+  // (content, description...) is not sent
   const { data } = await client
     .from(TableEnum.PLANNING)
-    .select(params.with_resources ? '*, recipe:recipes(*)' : '*')
+    .select(params.with_resources ? '*, recipe:recipes(id, name)' : '*')
     .eq('user_id', user.id)
     .gte('date', params.date_start)
     .lte('date', params.date_end)
