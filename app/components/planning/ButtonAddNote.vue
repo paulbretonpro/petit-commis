@@ -42,8 +42,10 @@ const handleAddNote = async (close: () => void) => {
     close()
   } catch {
     toast.add({
-      title: 'Echec',
-      description: 'Impossible de supprimer cette recipe du planning',
+      title: 'Note non enregistrée',
+      description:
+        "La note n'a pas pu être enregistrée. Réessayez dans un instant.",
+      color: 'error',
     })
   } finally {
     loading.value = false

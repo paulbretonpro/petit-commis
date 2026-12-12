@@ -16,26 +16,46 @@ const handleCancel = () => {
   isEditMode.value = false
 }
 
+const submitting = ref(false)
+
 const handleSubmit = async () => {
+  if (!nbSelectedDays.value) {
+    toast.add({
+      title: 'Aucun jour sélectionné',
+      description:
+        'Sélectionnez au moins un jour du planning pour créer la liste de courses.',
+      color: 'warning',
+    })
+    return
+  }
+
+  submitting.value = true
+
   try {
-    await $fetch('/api/shopping-list', {
+    const response = await $fetch<{ status: number }>('/api/shopping-list', {
       method: 'POST',
       body: {
         dates: selectedDay.value.map((day) => day.toString()),
       },
     })
 
+    // The endpoint reports failures in its body instead of the HTTP status
+    if (response.status !== 200) {
+      throw new Error('Shopping list creation failed')
+    }
+
     selectedDay.value = []
+    isEditMode.value = false
     await navigateTo('/shopping-list')
   } catch {
     toast.add({
-      title: 'Erreur',
+      title: 'Liste de courses non créée',
       description:
-        'Une erreur est survenue lors de la création de la liste de courses',
+        "La liste de courses n'a pas pu être créée. Vos jours restent sélectionnés, réessayez dans un instant.",
       color: 'error',
     })
   } finally {
-    isEditMode.value = false
+    submitting.value = false
   }
 }
 </script>
@@ -59,7 +79,11 @@ const handleSubmit = async () => {
 
         <template v-if="isEditMode">
           <UButton variant="ghost" @click="handleCancel">Annuler</UButton>
-          <UButton :label="boutonLabel" @click="handleSubmit" />
+          <UButton
+            :label="boutonLabel"
+            :loading="submitting"
+            @click="handleSubmit"
+          />
         </template>
       </div>
     </PageHeader>

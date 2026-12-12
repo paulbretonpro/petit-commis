@@ -14,23 +14,30 @@ export default function (options: IUseSearchRecipesOptions = {}) {
   const { paginated = false } = options
 
   const recipeStore = useRecipesStore()
-  const { loading, loadingMore, filters, cache, recipes, page, hasMore } =
-    storeToRefs(recipeStore)
+  const {
+    loading,
+    loadingMore,
+    error,
+    filters,
+    cache,
+    recipes,
+    page,
+    hasMore,
+  } = storeToRefs(recipeStore)
 
-  const getParams = (pageIndex?: number) => ({
+  const getParams = (pageIndex: number) => ({
     search: filters.value.search,
     categoryId: filters.value.categoryId,
+    mealType: filters.value.mealType,
+    notRecent: filters.value.notRecent || undefined,
     ...(paginated ? { page: pageIndex, pageSize: RECIPES_PAGE_SIZE } : {}),
   })
 
   const fetchRecipes = async () => {
     loading.value = true
+    error.value = false
 
-    const key = `recipes-${paginated ? 'paged-' : ''}${Object.values(
-      filters.value
-    )
-      .filter((value) => !!value && String(value).trim().length)
-      .join('-')}`
+    const key = `recipes-${paginated ? 'paged-' : ''}${JSON.stringify(filters.value)}`
 
     try {
       page.value = 0
@@ -43,15 +50,19 @@ export default function (options: IUseSearchRecipesOptions = {}) {
           params: getParams(0),
         })
 
-        recipeStore.setCacheKey(key, newRecipes)
+        // Meal / "ça fait longtemps" filters depend on the planning, which changes often
+        if (!filters.value.mealType && !filters.value.notRecent) {
+          recipeStore.setCacheKey(key, newRecipes)
+        }
 
         recipes.value = newRecipes
       }
 
       // A full page means there may be more recipes to load
       hasMore.value = paginated && recipes.value.length >= RECIPES_PAGE_SIZE
-    } catch (error) {
-      console.error(error)
+    } catch (e) {
+      console.error(e)
+      error.value = true
     } finally {
       loading.value = false
     }
@@ -77,8 +88,8 @@ export default function (options: IUseSearchRecipesOptions = {}) {
       ]
       page.value = nextPage
       hasMore.value = newRecipes.length >= RECIPES_PAGE_SIZE
-    } catch (error) {
-      console.error(error)
+    } catch (e) {
+      console.error(e)
     } finally {
       loadingMore.value = false
     }
@@ -87,6 +98,7 @@ export default function (options: IUseSearchRecipesOptions = {}) {
   const fetchDebounceRecipes = useDebounceFn(fetchRecipes, 500)
 
   return {
+    error,
     fetchDebounceRecipes,
     fetchMoreRecipes,
     fetchRecipes,

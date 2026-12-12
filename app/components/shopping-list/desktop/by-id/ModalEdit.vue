@@ -8,6 +8,7 @@ const props = defineProps<{
 }>()
 
 const { fetchShoppingListItem } = useShoppingListItemStore()
+const toast = useToast()
 
 const pending = ref(false)
 const form = ref<{
@@ -35,6 +36,12 @@ const handleUpdateItem = async () => {
 
     await fetchShoppingListItem(props.ingredient.shoppingListId)
     open.value = false
+  } catch {
+    toast.add({
+      title: 'Modification non enregistrée',
+      description: `« ${props.ingredient.ingredient.name} » n'a pas pu être mis à jour. Réessayez dans un instant.`,
+      color: 'error',
+    })
   } finally {
     pending.value = false
   }
@@ -43,7 +50,7 @@ const handleUpdateItem = async () => {
 
 <template>
   <UModal v-model:open="open">
-    <template #title>Ajouter un ingredient</template>
+    <template #title>Modifier l'ingrédient</template>
 
     <template #body>
       <div class="grid md:grid-cols-[1fr_1fr] gap-4">
