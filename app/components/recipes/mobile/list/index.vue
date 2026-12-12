@@ -23,7 +23,7 @@ const { fetchRecipes } = useSearchRecipes({ paginated: true })
     </NuxtLink>
   </PageHeader>
 
-  <RecipesListSkeleton v-if="loading" />
+  <RecipesListSkeleton v-if="loading" mobile />
   <template v-else>
     <UInput
       v-model="filters.search"

@@ -1,24 +1,54 @@
+<script setup lang="ts">
+// Mirrors SharedCardRecipe: image area with the servings badge,
+// then the title line and the category + "add to planning" line.
+const props = defineProps<{
+  mobile?: boolean
+}>()
+
+const count = computed(() => (props.mobile ? 3 : 6))
+</script>
+
 <template>
-  <div class="grid grid-cols-2 md:grid-cols-3 gap-6 md:gap-4">
+  <div class="flex flex-col gap-4" aria-busy="true" aria-live="polite">
+    <span class="sr-only">Chargement des recettes…</span>
+
+    <!-- Search input placeholder (mobile list shows it above the cards) -->
     <div
-      v-for="key in 9"
-      :key
-      class="flex flex-col rounded-xl border border-gray-200 dark:border-neutral-800 animate-pulse"
+      v-if="mobile"
+      class="h-11 w-full rounded-md bg-elevated ring ring-default animate-pulse"
+    />
+
+    <div
+      :class="
+        mobile
+          ? 'grid grid-cols-1 gap-4'
+          : 'grid grid-cols-2 lg:grid-cols-3 gap-6'
+      "
     >
       <div
-        class="grow min-h-40 bg-gray-200 dark:bg-neutral-800 flex items-center justify-center"
+        v-for="key in count"
+        :key
+        class="rounded-xl bg-default ring ring-default shadow-sm overflow-hidden animate-pulse"
       >
-        <div class="w-12 h-12 bg-gray-300 dark:bg-neutral-700 rounded-full" />
-      </div>
-      <div class="p-4 space-y-2">
-        <div class="h-4 bg-gray-200 dark:bg-neutral-800 rounded w-1/2" />
-        <div class="h-3 bg-gray-100 dark:bg-neutral-700 rounded w-1/3" />
-      </div>
-      <div class="px-4 pb-4">
-        <div
-          class="h-8 w-full border border-primary/40 text-primary text-sm font-medium flex items-center justify-center rounded cursor-pointer"
-        >
-          + Ajouter au menu
+        <!-- Image area -->
+        <div class="relative h-48 bg-elevated">
+          <!-- Servings badge -->
+          <div
+            class="absolute bottom-3 left-4 h-6 w-12 rounded-md bg-primary/30"
+          />
+        </div>
+
+        <div class="space-y-1 p-4">
+          <!-- Title -->
+          <div class="flex h-6 items-center">
+            <div class="h-4 w-3/4 rounded bg-accented" />
+          </div>
+
+          <!-- Category + add to planning button -->
+          <div class="flex h-8 items-center justify-between gap-2">
+            <div class="h-4 w-1/3 rounded bg-secondary/25" />
+            <div class="size-8 rounded-md bg-primary/15" />
+          </div>
         </div>
       </div>
     </div>
