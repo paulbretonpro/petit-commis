@@ -51,6 +51,13 @@ const fieldInput = 'h-9 w-full rounded-md ring ring-inset ring-accented'
             </div>
           </div>
 
+          <!-- Meal tag -->
+          <div class="space-y-2">
+            <div :class="fieldLabel" class="w-14" />
+            <div class="h-10 w-full rounded-md ring ring-inset ring-accented" />
+            <div class="h-4 w-72 max-w-full rounded bg-elevated" />
+          </div>
+
           <div class="space-y-2">
             <div :class="fieldLabel" class="w-12" />
             <div :class="fieldInput" class="h-19" />

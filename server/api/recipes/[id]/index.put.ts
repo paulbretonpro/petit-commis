@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
       description: body.description,
       nb_persons: body.nbPersons,
       category_id: body.category,
+      ...(body.mealType !== undefined ? { meal_type: body.mealType } : {}),
       ...(body.content !== undefined ? { content: body.content } : {}),
     })
     .eq('id', recipeId)

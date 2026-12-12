@@ -19,7 +19,7 @@ const mealType = computed({
 </script>
 
 <template>
-  <UFormField label="Repas" help="Recettes déjà prévues pour ce repas">
+  <UFormField label="Repas" help="Recettes taguées pour ce repas">
     <UTabs
       v-model="mealType"
       :items="mealItems"

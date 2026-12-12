@@ -9,8 +9,6 @@ import { RECIPES_PAGE_SIZE } from '~~/shared/utils/recipes-pagination'
 /** Number of days without being planned for a recipe to count as "ça fait longtemps". */
 const NOT_RECENT_DAYS = 30
 
-const PLANNING_TYPE_BY_MEAL = { lunch: 0, dinner: 1 } as const
-
 const ParamsSchema = z.object({
   search: z.string().nullish(),
   ingredientIds: z.array(z.number()).default([]),
@@ -44,6 +42,7 @@ export default defineEventHandler(async (event) => {
       category_id,
       has_image,
       image_path,
+      meal_type,
       created_at,
       category:categories(
         id,
@@ -64,26 +63,10 @@ export default defineEventHandler(async (event) => {
     query.eq('category_id', Number(params.categoryId))
   }
 
-  // "Midi" / "Soir": recipes already planned at least once for that meal
+  // "Midi" / "Soir": recipes tagged for that meal, or for both.
+  // Untagged recipes only show up without a meal filter.
   if (params.mealType) {
-    const { data: planned, error } = await client
-      .from(TableEnum.PLANNING)
-      .select('recipe_id')
-      .eq('user_id', user.id)
-      .eq('type', PLANNING_TYPE_BY_MEAL[params.mealType])
-      .not('recipe_id', 'is', null)
-
-    if (error) {
-      throw createError({ statusCode: 500, statusMessage: error.message })
-    }
-
-    const recipeIds = [...new Set(planned.map((p) => p.recipe_id as number))]
-
-    if (!recipeIds.length) {
-      return []
-    }
-
-    query.in('id', recipeIds)
+    query.in('meal_type', [params.mealType, 'both'])
   }
 
   // "Ça fait longtemps": recipes not planned during the last NOT_RECENT_DAYS days

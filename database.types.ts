@@ -124,6 +124,7 @@ export type Database = {
           has_image: boolean
           image_path: string | null
           id: number
+          meal_type: Database["public"]["Enums"]["MealType"] | null
           name: string
           nb_persons: number
           owner_id: string | null
@@ -136,6 +137,7 @@ export type Database = {
           has_image?: boolean
           image_path?: string | null
           id?: number
+          meal_type?: Database["public"]["Enums"]["MealType"] | null
           name: string
           nb_persons: number
           owner_id?: string | null
@@ -148,6 +150,7 @@ export type Database = {
           has_image?: boolean
           image_path?: string | null
           id?: number
+          meal_type?: Database["public"]["Enums"]["MealType"] | null
           name?: string
           nb_persons?: number
           owner_id?: string | null
@@ -316,6 +319,7 @@ export type Database = {
         | "l"
         | "ml"
         | "sachet"
+      MealType: "lunch" | "dinner" | "both"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -444,6 +448,7 @@ export const Constants = {
   public: {
     Enums: {
       IngredientUnit: ["cl", "kg", "g", "c.a.s", "c.a.c", "l", "ml", "sachet"],
+      MealType: ["lunch", "dinner", "both"],
     },
   },
 } as const

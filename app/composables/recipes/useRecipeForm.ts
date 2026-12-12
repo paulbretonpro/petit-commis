@@ -47,6 +47,7 @@ export default function (recipeId?: number) {
     name: undefined,
     category: undefined,
     nbPersons: RECIPE_DEFAULT_NB_PERSONS,
+    mealType: null,
     description: undefined,
     content: undefined,
   })
@@ -71,6 +72,7 @@ export default function (recipeId?: number) {
       state.name = recipe.name
       state.category = recipe.categoryId
       state.nbPersons = recipe.nbPersons
+      state.mealType = recipe.mealType ?? null
       state.description = recipe.description ?? undefined
       state.content = recipe.content ?? undefined
 
@@ -120,6 +122,7 @@ export default function (recipeId?: number) {
         name: data.name,
         category: data.category,
         nbPersons: data.nbPersons,
+        mealType: data.mealType ?? null,
         description: data.description ?? null,
         content: data.content ?? '',
       }

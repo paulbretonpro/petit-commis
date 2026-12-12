@@ -30,6 +30,7 @@ export default defineEventHandler(async (event) => {
       nb_persons: body.nbPersons,
       owner_id: user.id,
       has_image: body.hasImage,
+      meal_type: body.mealType ?? null,
     })
     .select('*')
     .single()
