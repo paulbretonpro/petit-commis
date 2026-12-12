@@ -50,8 +50,8 @@ export default function (options: IUseSearchRecipesOptions = {}) {
           params: getParams(0),
         })
 
-        // Meal / "ça fait longtemps" filters depend on the planning, which changes often
-        if (!filters.value.mealType && !filters.value.notRecent) {
+        // The "ça fait longtemps" filter depends on the planning, which changes often
+        if (!filters.value.notRecent) {
           recipeStore.setCacheKey(key, newRecipes)
         }
 

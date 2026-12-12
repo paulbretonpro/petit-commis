@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { IRecipe } from '~~/server/api/recipes/type'
+import { getRecipeMealTypeOption } from '~~/shared/utils/recipe-meal-type'
 
 const props = defineProps<{
   recipe: Partial<IRecipe>
@@ -7,6 +8,8 @@ const props = defineProps<{
 }>()
 
 const user = useSupabaseUser()
+
+const mealTag = computed(() => getRecipeMealTypeOption(props.recipe.mealType))
 
 const { getImage, imageUrl } = useRecipeImage()
 
@@ -51,6 +54,14 @@ if (props.recipe.id) {
           icon="material-symbols:fork-spoon"
           class="absolute bottom-3 left-4"
           >x{{ recipe.nbPersons }}</UBadge
+        >
+        <UBadge
+          v-if="mealTag"
+          variant="solid"
+          color="secondary"
+          :icon="mealTag.icon"
+          class="absolute bottom-3 right-4"
+          >{{ mealTag.label }}</UBadge
         >
       </div>
       <div class="space-y-1 p-4">

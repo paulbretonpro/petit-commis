@@ -1,6 +1,12 @@
 import z from 'zod'
+import {
+  RECIPE_MEAL_TYPES,
+  type TRecipeMealTag,
+} from '~~/shared/utils/recipe-meal-type'
 
 export const RECIPE_DEFAULT_NB_PERSONS = 2
+
+const MealTypeSchema = z.enum(RECIPE_MEAL_TYPES).nullable().optional()
 
 /**
  * Payload accepted by `POST /api/recipes`.
@@ -9,6 +15,7 @@ export const RecipeFormCreateSchema = z.object({
   category: z.number(),
   content: z.string().optional(),
   hasImage: z.boolean().default(false).optional(),
+  mealType: MealTypeSchema,
   description: z.string().optional().nullable(),
   ingredients: z
     .array(
@@ -37,6 +44,7 @@ export const RecipeFormEditSchema = z.object({
   category: z.number(),
   content: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
+  mealType: MealTypeSchema,
   name: z.string().trim().min(1),
   nbPersons: z.number().min(1).max(100),
 })
@@ -58,6 +66,7 @@ export const RecipeFormSchema = z.object({
     .int()
     .min(1, 'Au moins 1 personne')
     .max(100, '100 personnes maximum'),
+  mealType: MealTypeSchema,
   description: z.string().optional().nullable(),
   content: z.string().optional().nullable(),
 })
@@ -66,6 +75,7 @@ export type TRecipeForm = {
   name: string | undefined
   category: number | undefined
   nbPersons: number
+  mealType: TRecipeMealTag | null
   description: string | undefined
   content: string | undefined
 }

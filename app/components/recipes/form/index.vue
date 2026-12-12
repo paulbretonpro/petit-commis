@@ -5,6 +5,10 @@ import {
   type TRecipeForm,
   type TRecipeFormValid,
 } from '~/utils/types/recipes'
+import {
+  RECIPE_MEAL_TYPE_OPTIONS,
+  type TRecipeMealTag,
+} from '~~/shared/utils/recipe-meal-type'
 
 const props = defineProps<{
   title: string
@@ -23,6 +27,11 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const { categories } = useCategories()
+
+// Cliquer sur le tag déjà choisi le retire : le champ reste facultatif
+const toggleMealType = (value: TRecipeMealTag) => {
+  state.value.mealType = state.value.mealType === value ? null : value
+}
 
 const handleSubmit = (event: FormSubmitEvent<TRecipeFormValid>) => {
   emit('submit', event.data)
@@ -106,6 +115,26 @@ const handleError = (event: FormErrorEvent) => {
               />
             </UFormField>
           </div>
+
+          <UFormField
+            label="Repas"
+            name="mealType"
+            help="Pour retrouver la recette avec les filtres Midi et Soir"
+          >
+            <UFieldGroup class="w-full" size="lg">
+              <UButton
+                v-for="option in RECIPE_MEAL_TYPE_OPTIONS"
+                :key="option.value"
+                :label="option.label"
+                :icon="option.icon"
+                :color="state.mealType === option.value ? 'primary' : 'neutral'"
+                :variant="state.mealType === option.value ? 'solid' : 'outline'"
+                :aria-pressed="state.mealType === option.value"
+                class="flex-1 justify-center"
+                @click="toggleMealType(option.value)"
+              />
+            </UFieldGroup>
+          </UFormField>
 
           <UFormField label="Note" name="description">
             <UTextarea

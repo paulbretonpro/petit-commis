@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import type { TRecipeWithIngredientSteps } from '~~/server/api/recipes/type'
+import { getRecipeMealTypeOption } from '~~/shared/utils/recipe-meal-type'
 
 const props = defineProps<{
   recipe: TRecipeWithIngredientSteps
 }>()
 
 const { isMobile } = useDevice()
+
+const mealTag = computed(() => getRecipeMealTypeOption(props.recipe.mealType))
 
 const { getImage, imageUrl } = useRecipeImage()
 
@@ -33,6 +36,12 @@ const { data: markdown } = await useAsyncData('markdown', () =>
     <div class="flex gap-4">
       <UBadge :label="recipe.category?.name" />
       <UBadge :label="recipe.nbPersons" icon="material-symbols:fork-spoon" />
+      <UBadge
+        v-if="mealTag"
+        :label="mealTag.label"
+        :icon="mealTag.icon"
+        color="secondary"
+      />
     </div>
 
     <div class="flex flex-col sm:grid sm:grid-cols-2 gap-6 items-start">
