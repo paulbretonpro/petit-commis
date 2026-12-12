@@ -1,5 +1,7 @@
+import type { Ref } from 'vue'
+
 export function useCustomCacheFactory<T>() {
-  const cache = ref<Map<string, T>>(new Map())
+  const cache: Ref<Map<string, T>> = ref(new Map())
 
   const resetCacheKey = (key: string) => {
     cache.value.delete(key)

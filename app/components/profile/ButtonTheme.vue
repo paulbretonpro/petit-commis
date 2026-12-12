@@ -17,7 +17,11 @@ const isDark = computed({
       :icon="isDark ? 'i-lucide-moon' : 'i-lucide-sun'"
       color="neutral"
       variant="ghost"
-      @click="isDark = !isDark"
+      @click="
+        () => {
+          isDark = !isDark
+        }
+      "
     />
 
     <template #fallback>

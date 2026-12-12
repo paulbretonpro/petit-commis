@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CalendarDate } from '@internationalized/date'
-import type { IPlanning } from '~/server/api/planning/type'
+import type { IPlanning } from '~~/server/api/planning/type'
 
 defineProps<{
   day: CalendarDate

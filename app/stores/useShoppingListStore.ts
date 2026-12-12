@@ -1,8 +1,9 @@
 import type { CalendarDate } from '@internationalized/date'
 import { defineStore } from 'pinia'
+import type { Ref } from 'vue'
 
 export const useShoppingListStore = defineStore('shopping-list', () => {
-  const selectedDay = ref<CalendarDate[]>([])
+  const selectedDay: Ref<CalendarDate[]> = ref([])
   const isEditMode = ref(false)
 
   const nbSelectedDays = computed(() => selectedDay.value.length)

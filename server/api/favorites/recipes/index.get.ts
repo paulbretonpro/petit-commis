@@ -5,7 +5,7 @@ import { getUser } from '~~/server/functions/check-params'
 
 interface IFavoriteRecipe {
   id: number
-  category_id: number
+  category_id: string
   category_name: string
   nb_persons: number
   recipe_name: string

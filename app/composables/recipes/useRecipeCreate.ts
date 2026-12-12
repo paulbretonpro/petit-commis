@@ -1,4 +1,8 @@
-import type { TRecipeFormCreate } from '~/utils/types/recipes'
+import type {
+  RecipeFormCreateSchema,
+  TRecipeFormCreate,
+} from '~/utils/types/recipes'
+import type { z } from 'zod'
 import type { Database } from '~~/database.types'
 import type { IRecipe } from '~~/server/api/recipes/type'
 import Compressor from 'compressorjs'
@@ -8,6 +12,7 @@ export default function () {
 
   const formCreateRecipe = ref<TRecipeFormCreate>({
     category: undefined,
+    content: undefined,
     description: undefined,
     image: undefined,
     ingredients: [],
@@ -42,7 +47,9 @@ export default function () {
     })
   }
 
-  const addRecipe = async (body: TRecipeFormCreate) => {
+  const addRecipe = async (
+    body: z.infer<typeof RecipeFormCreateSchema> & { image?: File }
+  ) => {
     const { data: recipe } = await $fetch<{ data: IRecipe }>('/api/recipes', {
       method: 'POST',
       body: {

@@ -9,6 +9,10 @@ const open = ref(false)
     variant="subtle"
     block
     label="Ajouter un ingrédient"
-    @click="() => (open = !open)"
+    @click="
+      () => {
+        open = !open
+      }
+    "
   />
 </template>

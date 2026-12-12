@@ -19,12 +19,14 @@ export default defineEventHandler(async (event) => {
   // Récupération de l'utilisateur connecté
   const user = await getUser(event)
 
-  console.log(form[0])
+  const [file] = form as [(typeof form)[number]]
+
+  console.log(file)
 
   await client.storage
     .from(BucketStorage.RECIPE_IMAGE)
-    .upload(`${user?.id}/${recipeId}`, form[0].data, {
-      contentType: form[0].type,
+    .upload(`${user?.id}/${recipeId}`, file.data, {
+      contentType: file.type,
       upsert: true,
     })
 

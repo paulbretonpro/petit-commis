@@ -6,7 +6,7 @@ const DEFAULT_RECIPE_NB_PERSON = 2
 const form = defineModel<TRecipeFormCreate>('form', { required: true })
 
 const emit = defineEmits<{
-  change: [void]
+  change: []
 }>()
 const { categories } = useCategories()
 

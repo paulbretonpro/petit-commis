@@ -17,9 +17,7 @@ const toast = useToast()
 const loading = ref(false)
 const searchRecipe = ref<string>()
 
-const { fetchRecipes, recipes } = useSearchRecipes({
-  search: searchRecipe.value,
-})
+const { fetchRecipes, recipes } = useSearchRecipes()
 
 watch(searchRecipe, async () => {
   loading.value = true

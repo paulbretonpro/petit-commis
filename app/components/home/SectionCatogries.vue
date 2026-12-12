@@ -6,7 +6,7 @@ defineProps<{
   loading: boolean
 }>()
 
-const emit = defineEmits(['open-category'])
+defineEmits(['open-category'])
 </script>
 
 <template>

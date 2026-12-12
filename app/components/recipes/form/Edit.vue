@@ -5,8 +5,7 @@ const form = defineModel<TRecipeFormCreate>('form', { required: true })
 
 const route = useRoute()
 
-const { handleDeleteImage, handleUpdateDetails, handleUpdateContent } =
-  useRecipeEdit(form)
+const { handleDeleteImage, handleUpdateDetails } = useRecipeEdit(form)
 
 const { getImage, imageUrl, handleResetCacheKey } = useRecipeImage()
 

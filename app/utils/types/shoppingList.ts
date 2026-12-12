@@ -1,4 +1,4 @@
-import type { IIngredient } from '~/server/api/ingredients/type'
+import type { IIngredient } from '~~/server/api/ingredients/type'
 
 export interface IShoppingListItem {
   id: number

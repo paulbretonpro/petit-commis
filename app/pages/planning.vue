@@ -50,7 +50,11 @@ const handleSubmit = async () => {
           color="neutral"
           label="Créer"
           icon="material-symbols:add-rounded"
-          @click="isEditMode = true"
+          @click="
+            () => {
+              isEditMode = true
+            }
+          "
         />
 
         <template v-if="isEditMode">

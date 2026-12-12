@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { CalendarDate} from '@internationalized/date';
+import { getLocalTimeZone, type CalendarDate } from '@internationalized/date'
+import type { Ref } from 'vue'
 import type { IPlanning } from '~~/server/api/planning/type'
 import { subtractDays, addDays } from '~/utils/date-helper'
 
-const currentWeekDate = ref<CalendarDate>(startOfWeek(today()))
+const currentWeekDate = ref(startOfWeek(today())) as Ref<CalendarDate>
 const openEditDay = ref(false)
 const selectedDay = ref<CalendarDate>()
 
@@ -91,8 +92,8 @@ const setRecipeDay = (day: CalendarDate) => {
         @click="prevWeek"
       />
       <div class="text-center text-base font-medium">
-        Semaine du {{ visibleWeekDays[0].day.day }}/{{
-          visibleWeekDays[0].day.month
+        Semaine du {{ visibleWeekDays[0]?.day.day }}/{{
+          visibleWeekDays[0]?.day.month
         }}
       </div>
       <UButton
@@ -114,7 +115,11 @@ const setRecipeDay = (day: CalendarDate) => {
       >
         <div class="text-sm font-semibold text-gray-700 flex justify-between">
           <span>
-            {{ WEEK_DAYS_LABELS[(day.toDate().getDay() + 6) % 7] }}
+            {{
+              WEEK_DAYS_LABELS[
+                (day.toDate(getLocalTimeZone()).getDay() + 6) % 7
+              ]
+            }}
             {{ day.day }}/{{ day.month }}
           </span>
           <span
