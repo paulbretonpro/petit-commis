@@ -50,6 +50,8 @@ const { categories } = useCategories()
         />
       </UFormField>
 
+      <RecipesListMealFilters />
+
       <UButton
         label="Réinitialiser"
         variant="outline"

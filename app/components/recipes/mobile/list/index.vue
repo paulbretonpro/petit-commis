@@ -6,7 +6,9 @@ defineProps<{
   recipes: IRecipe[]
 }>()
 
-const { filters } = storeToRefs(useRecipesStore())
+const { filters, error, hasActiveFilters } = storeToRefs(useRecipesStore())
+const { handleResetFilter } = useRecipesStore()
+const { fetchRecipes } = useSearchRecipes()
 </script>
 
 <template>
@@ -51,9 +53,51 @@ const { filters } = storeToRefs(useRecipesStore())
         </NuxtLink>
       </template>
 
-      <div v-else class="text-center text-sm font-medium">
-        Aucune recette
-      </div>
+      <SharedEmptyState
+        v-else-if="error"
+        error
+        icon="material-symbols:error-outline-rounded"
+        title="Impossible de charger les recettes"
+        description="Vérifiez votre connexion puis réessayez."
+      >
+        <UButton
+          label="Réessayer"
+          icon="material-symbols:refresh-rounded"
+          @click="fetchRecipes"
+        />
+      </SharedEmptyState>
+
+      <SharedEmptyState
+        v-else-if="hasActiveFilters"
+        icon="material-symbols:search-off-rounded"
+        title="Aucune recette ne correspond"
+        description="Essayez d'élargir ou de réinitialiser vos filtres."
+      >
+        <UButton
+          label="Réinitialiser les filtres"
+          variant="outline"
+          color="neutral"
+          @click="
+            () => {
+              handleResetFilter()
+              fetchRecipes()
+            }
+          "
+        />
+      </SharedEmptyState>
+
+      <SharedEmptyState
+        v-else
+        :icon="ICON_RECIPE_WITHOUT_IMAGE"
+        title="Pas encore de recette"
+        description="Ajoutez votre première recette pour commencer à planifier vos repas."
+      >
+        <UButton
+          to="/recipes/create"
+          label="Créer une recette"
+          icon="material-symbols:add-rounded"
+        />
+      </SharedEmptyState>
     </div>
   </template>
 </template>

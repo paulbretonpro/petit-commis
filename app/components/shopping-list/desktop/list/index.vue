@@ -1,11 +1,10 @@
 <script setup lang="ts">
-const { data, pending } = useFetch<{ id: number; createdAt: string }[]>(
-  '/api/shopping-list',
-  {
-    default: () => [],
-    key: 'shopping-list',
-  }
-)
+const { data, pending, error, refresh } = useFetch<
+  { id: number; createdAt: string }[]
+>('/api/shopping-list', {
+  default: () => [],
+  key: 'shopping-list',
+})
 </script>
 
 <template>
@@ -13,6 +12,20 @@ const { data, pending } = useFetch<{ id: number; createdAt: string }[]>(
     class="flex flex-col max-w-96 mx-auto border border-gray-200 dark:border-neutral-800 rounded-lg divide-y divide-gray-200 dark:divide-neutral-800"
   >
     <LazyShoppingListDesktopListSkeleton v-if="pending" />
+
+    <SharedEmptyState
+      v-else-if="error"
+      error
+      icon="material-symbols:error-outline-rounded"
+      title="Impossible de charger vos listes"
+      description="Vérifiez votre connexion puis réessayez."
+    >
+      <UButton
+        label="Réessayer"
+        icon="material-symbols:refresh-rounded"
+        @click="() => refresh()"
+      />
+    </SharedEmptyState>
 
     <template v-else-if="data.length">
       <NuxtLink
@@ -33,11 +46,18 @@ const { data, pending } = useFetch<{ id: number; createdAt: string }[]>(
         />
       </NuxtLink>
     </template>
-    <div
+
+    <SharedEmptyState
       v-else
-      class="text-sm font-medium p-4 text-center text-gray-500 dark:text-neutral-500"
+      icon="material-symbols:shopping-cart-outline-rounded"
+      title="Aucune liste de courses"
+      description="Depuis le planning, appuyez sur « Créer » puis sélectionnez les jours à inclure."
     >
-      Aucune liste de course
-    </div>
+      <UButton
+        to="/planning"
+        label="Aller au planning"
+        icon="material-symbols:calendar-month-outline-rounded"
+      />
+    </SharedEmptyState>
   </div>
 </template>

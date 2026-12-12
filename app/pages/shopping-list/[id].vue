@@ -5,14 +5,29 @@ const { fetchShoppingListItem } = useShoppingListItemStore()
 const { items } = storeToRefs(useShoppingListItemStore())
 
 const pending = ref(true)
+const error = ref(false)
 
-onMounted(async () => {
+const load = async () => {
   pending.value = true
-  await fetchShoppingListItem(Number(route.params.id as string))
-  pending.value = false
-})
+  error.value = false
+
+  try {
+    await fetchShoppingListItem(Number(route.params.id as string))
+  } catch {
+    error.value = true
+  } finally {
+    pending.value = false
+  }
+}
+
+onMounted(load)
 </script>
 
 <template>
-  <LazyShoppingListDesktopById :ingredients="items" :pending />
+  <LazyShoppingListDesktopById
+    :ingredients="items"
+    :pending
+    :error
+    @retry="load"
+  />
 </template>

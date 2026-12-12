@@ -40,8 +40,9 @@ const handleAddRecipeToPlanning = async (recipeId: number) => {
     emit('planning-has-updated')
   } catch {
     toast.add({
-      title: 'Echec',
-      description: "Impossible d'ajouter cette recette au planning",
+      title: 'Recette non ajoutée',
+      description:
+        "La recette n'a pas pu être ajoutée au planning. Réessayez dans un instant.",
       color: 'error',
     })
   } finally {
@@ -56,8 +57,10 @@ const handleDeletePlannedRecipe = async () => {
     emit('planning-has-updated')
   } catch {
     toast.add({
-      title: 'Echec',
-      description: 'Impossible de supprimer cette recipe du planning',
+      title: 'Suppression impossible',
+      description:
+        "Ce repas n'a pas pu être retiré du planning. Réessayez dans un instant.",
+      color: 'error',
     })
   } finally {
     loading.value = false

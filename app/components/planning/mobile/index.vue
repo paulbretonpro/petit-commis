@@ -41,9 +41,14 @@ const visibleWeekDays = computed(() => {
   }))
 })
 
+const isWeekEmpty = computed(() =>
+  visibleWeekDays.value.every(({ lunch, dinner }) => !lunch && !dinner)
+)
+
 const {
   data: recipesPlanned,
   pending,
+  error,
   refresh,
 } = useAsyncData(
   'planning-week',
@@ -105,8 +110,31 @@ const setRecipeDay = (day: CalendarDate) => {
     <!-- Chargement -->
     <PlanningMobileSkeleton v-if="pending" />
 
+    <SharedEmptyState
+      v-else-if="error"
+      error
+      icon="material-symbols:error-outline-rounded"
+      title="Impossible de charger le planning"
+      description="Vérifiez votre connexion puis réessayez."
+    >
+      <UButton
+        label="Réessayer"
+        icon="material-symbols:refresh-rounded"
+        @click="() => refresh()"
+      />
+    </SharedEmptyState>
+
     <!-- Planning jour par jour -->
     <div v-else class="flex flex-col gap-3">
+      <UAlert
+        v-if="isWeekEmpty"
+        icon="material-symbols:calendar-add-on-outline-rounded"
+        color="primary"
+        variant="subtle"
+        title="Aucun repas prévu cette semaine"
+        description="Touchez un jour pour y ajouter une recette ou une note."
+      />
+
       <div
         v-for="({ day, lunch, dinner }, index) in visibleWeekDays"
         :key="index"

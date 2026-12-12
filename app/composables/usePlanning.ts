@@ -37,8 +37,9 @@ export default function () {
       close()
     } catch {
       toast.add({
-        title: 'Echec',
-        description: "Impossible d'ajoute la recette au planning",
+        title: 'Recette non ajoutée',
+        description:
+          "La recette n'a pas pu être ajoutée au planning. Réessayez dans un instant.",
         color: 'error',
       })
     } finally {
