@@ -122,6 +122,7 @@ export type Database = {
           created_at: string
           description: string | null
           has_image: boolean
+          image_path: string | null
           id: number
           name: string
           nb_persons: number
@@ -133,6 +134,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           has_image?: boolean
+          image_path?: string | null
           id?: number
           name: string
           nb_persons: number
@@ -144,6 +146,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           has_image?: boolean
+          image_path?: string | null
           id?: number
           name?: string
           nb_persons?: number

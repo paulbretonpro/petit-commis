@@ -1,7 +1,9 @@
 import type { Database } from '~~/database.types'
+import type { IRecipe } from '~~/server/api/recipes/type'
 import { BucketStorage } from '~~/shared/types/database-type'
 import {
-  getRecipeImagePath,
+  getRecipeImageSizePath,
+  resolveRecipeImagePath,
   type TRecipeImageSize,
 } from '~~/shared/utils/recipe-image'
 
@@ -17,28 +19,33 @@ export default function () {
 
   const imageUrl = ref<string>()
 
-  const getCacheKey = (recipeId: string | number, size: TRecipeImageSize) =>
-    `${user.value?.id}-${recipeId}-${size}`
-
-  const signUrl = async (recipeId: string | number, size: TRecipeImageSize) => {
+  const signUrl = async (path: string) => {
     const { data, error } = await supabase.storage
       .from(BucketStorage.RECIPE_IMAGE)
-      .createSignedUrl(
-        getRecipeImagePath(user.value!.id, recipeId, size),
-        SIGNED_URL_TTL
-      )
+      .createSignedUrl(path, SIGNED_URL_TTL)
 
     return error ? undefined : data?.signedUrl
   }
 
+  /**
+   * Loads a signed URL for the recipe image into `imageUrl`.
+   * The cache is keyed by path: a new photo has a new path, so no
+   * invalidation is needed when it changes.
+   */
   const getImage = async (
-    recipeId: string | number,
+    recipe: Pick<IRecipe, 'id' | 'imagePath' | 'hasImage'>,
     size: TRecipeImageSize = 'full'
   ) => {
     if (!user.value?.id) return
 
-    const cacheKey = getCacheKey(recipeId, size)
-    const cached = imageStore.cache.get(cacheKey)
+    const path = resolveRecipeImagePath(recipe, user.value.id)
+    if (!path) {
+      imageUrl.value = undefined
+      return
+    }
+
+    const sizePath = getRecipeImageSizePath(path, size)
+    const cached = imageStore.cache.get(sizePath)
 
     if (cached && cached.expiresAt > Date.now()) {
       imageUrl.value = cached.url
@@ -46,17 +53,17 @@ export default function () {
     }
 
     try {
-      let url = await signUrl(recipeId, size)
+      let url = await signUrl(sizePath)
 
-      // Les recettes enregistrées avant l'ajout des vignettes n'en ont pas
+      // Les images envoyées avant l'ajout des vignettes n'en ont pas
       if (!url && size !== 'full') {
-        url = await signUrl(recipeId, 'full')
+        url = await signUrl(path)
       }
 
       imageUrl.value = url
 
       if (url) {
-        imageStore.setCacheKey(cacheKey, {
+        imageStore.setCacheKey(sizePath, {
           url,
           expiresAt: Date.now() + (SIGNED_URL_TTL - SIGNED_URL_MARGIN) * 1000,
         })
@@ -66,15 +73,8 @@ export default function () {
     }
   }
 
-  const handleResetCacheKey = (recipeId: string | number) => {
-    imageStore.resetCacheKey(getCacheKey(recipeId, 'full'))
-    imageStore.resetCacheKey(getCacheKey(recipeId, 'thumb'))
-    imageUrl.value = undefined
-  }
-
   return {
     imageUrl,
     getImage,
-    handleResetCacheKey,
   }
 }

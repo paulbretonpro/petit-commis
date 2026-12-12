@@ -9,6 +9,7 @@ export interface IRecipe {
   name: string
   nbPersons: number
   hasImage: boolean
+  imagePath?: string | null
 
   category?: ICategory
 }
