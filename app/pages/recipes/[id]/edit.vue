@@ -1,60 +1,66 @@
 <script setup lang="ts">
-import type { TRecipeWithIngredientSteps } from '~~/server/api/recipes/type'
-import type { TRecipeFormCreate } from '~/utils/types/recipes'
+import type { TRecipeFormValid } from '~/utils/types/recipes'
 
 const route = useRoute()
+const toast = useToast()
 
-const formCreateRecipe = ref<TRecipeFormCreate>({
-  category: undefined,
-  content: undefined,
-  description: undefined,
-  image: undefined,
-  ingredients: [],
-  name: undefined,
-  nbPersons: 2,
-  steps: [],
-})
+const recipeId = Number(route.params.id)
 
-const loading = ref(true)
+const {
+  state,
+  image,
+  imageRemoved,
+  currentImageUrl,
+  loading,
+  saving,
+  load,
+  save,
+} = useRecipeForm(recipeId)
 
-const recipeByIdKey = computed(() => `recipe-${route.params.id}`)
+// Chargement côté client : l'API a besoin de la session Supabase du navigateur
+onMounted(load)
 
-const { data: recipeCached } = useNuxtData<TRecipeWithIngredientSteps>(
-  recipeByIdKey.value
-)
-
-const getRecipeById = async () => {
-  loading.value = true
+const onSubmit = async (data: TRecipeFormValid) => {
   try {
-    const recipe =
-      recipeCached.value ||
-      (await $fetch<TRecipeWithIngredientSteps>(
-        `/api/recipes/${route.params.id}`
-      ))
+    const { imageFailed } = await save(data)
 
-    formCreateRecipe.value.category = recipe.categoryId
-    formCreateRecipe.value.content = recipe.content ?? ''
-    formCreateRecipe.value.description = recipe.description ?? ''
-    formCreateRecipe.value.name = recipe.name
-    formCreateRecipe.value.nbPersons = recipe.nbPersons
-    formCreateRecipe.value.steps = recipe.steps
-    formCreateRecipe.value.ingredients = recipe.ingredients.map(
-      (ingredient) => ({
-        ingredient,
-        quantity: Number(ingredient.quantity),
-        unit: ingredient.unit,
-      })
+    toast.add(
+      imageFailed
+        ? {
+            title: 'Recette enregistrée',
+            description: "L'image n'a pas pu être mise à jour.",
+            color: 'warning',
+          }
+        : {
+            title: 'Succès',
+            description: 'Tes modifications sont enregistrées',
+            color: 'success',
+          }
     )
-  } finally {
-    loading.value = false
+
+    await navigateTo(`/recipes/${recipeId}`, { replace: true })
+  } catch {
+    toast.add({
+      title: 'Échec',
+      description:
+        "Impossible d'enregistrer tes modifications, réessaie dans un instant.",
+      color: 'error',
+    })
   }
 }
-
-// Chargement de la recette
-getRecipeById()
 </script>
 
 <template>
   <LazyRecipesByIdSkeleton v-if="loading" />
-  <LazyRecipesFormEdit v-else v-model:form="formCreateRecipe" />
+  <RecipesForm
+    v-else
+    v-model:state="state"
+    v-model:image="image"
+    v-model:image-removed="imageRemoved"
+    title="Modifier la recette"
+    submit-label="Enregistrer"
+    :current-image-url="currentImageUrl"
+    :saving
+    @submit="onSubmit"
+  />
 </template>

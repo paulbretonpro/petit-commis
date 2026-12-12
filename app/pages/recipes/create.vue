@@ -1,72 +1,47 @@
 <script setup lang="ts">
-import { RecipeFormCreateSchema } from '~/utils/types/recipes'
-
-const FIELD_NAME: Record<string, string> = {
-  name: 'nom de la recette',
-  category: 'catégorie',
-}
+import type { TRecipeFormValid } from '~/utils/types/recipes'
 
 const toast = useToast()
-const recipesStore = useRecipesStore()
-const fullScreenLoaderStore = useFullScreenLoader()
 
-const { addRecipe, addPhoto, formCreateRecipe } = useRecipeCreate()
+const { state, image, saving, save } = useRecipeForm()
 
-const onSubmit = async () => {
-  const state = RecipeFormCreateSchema.safeParse({
-    ...formCreateRecipe.value,
-    ingredients: formCreateRecipe.value.ingredients.map((ingredient) => ({
-      ...ingredient,
-      ingredientId: ingredient.ingredient?.id,
-    })),
-  })
-
-  if (state.error) {
-    const fieldsError = [
-      ...new Set(
-        state.error.issues.map((err) => FIELD_NAME[err.path[0] as string])
-      ),
-    ]
-
-    toast.add({
-      title: 'Champ requis',
-      description: `Les champs: ${fieldsError.join(', ')} sont invalides`,
-      color: 'error',
-    })
-
-    return
-  }
-
+const onSubmit = async (data: TRecipeFormValid) => {
   try {
-    fullScreenLoaderStore.show('Votre recette est en cours de préparation ...')
+    const { id, imageFailed } = await save(data)
 
-    const recipe = await addRecipe(state.data)
+    toast.add(
+      imageFailed
+        ? {
+            title: 'Recette créée',
+            description:
+              "L'image n'a pas pu être envoyée, tu peux la rajouter en modifiant la recette.",
+            color: 'warning',
+          }
+        : {
+            title: 'Succès',
+            description: 'Ta recette est prête à être cuisinée',
+            color: 'success',
+          }
+    )
 
-    if (formCreateRecipe.value.image) {
-      await addPhoto(recipe.id, formCreateRecipe.value.image)
-    }
-
-    toast.add({
-      title: 'Succès',
-      description: 'Votre recette est prête à être cuisinée',
-      color: 'success',
-    })
-
-    recipesStore.clearCache()
-
-    await navigateTo('/recipes')
+    await navigateTo(`/recipes/${id}`, { replace: true })
   } catch {
     toast.add({
-      title: 'Echec',
-      description: "Impossible d'ajouter votre recette, veuillez réassayer",
+      title: 'Échec',
+      description: "Impossible d'ajouter ta recette, réessaie dans un instant.",
       color: 'error',
     })
-  } finally {
-    fullScreenLoaderStore.hide()
   }
 }
 </script>
 
 <template>
-  <LazyRecipesFormCreate v-model:form="formCreateRecipe" @submit="onSubmit" />
+  <RecipesForm
+    v-model:state="state"
+    v-model:image="image"
+    title="Nouvelle recette"
+    submit-label="Créer la recette"
+    :saving
+    @submit="onSubmit"
+  />
 </template>
