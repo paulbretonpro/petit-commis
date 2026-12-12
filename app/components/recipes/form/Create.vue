@@ -1,8 +1,5 @@
 <script lang="ts" setup>
-import type {
-  IIngredientQuatityForm,
-  TRecipeFormCreate,
-} from '~/utils/types/recipes'
+import type { TRecipeFormCreate } from '~/utils/types/recipes'
 
 const form = defineModel<TRecipeFormCreate>('form', { required: true })
 
@@ -11,22 +8,6 @@ const emit = defineEmits<{
 }>()
 
 const { isMobile } = useDevice()
-
-const handleAddNewIngredient = (newIngredient: IIngredientQuatityForm) => {
-  form.value.ingredients.push(newIngredient)
-}
-
-const handleDeleteIngredient = (index: number) => {
-  form.value.ingredients.splice(index, 1)
-}
-
-const handleAddNewStep = (newStep: string) => {
-  form.value.steps.push({ step: newStep })
-}
-
-const handleDeleteStep = (index: number) => {
-  form.value.steps.splice(index, 1)
-}
 
 const handleSubmit = (): void => emit('submit')
 </script>

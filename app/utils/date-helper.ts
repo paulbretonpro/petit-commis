@@ -1,5 +1,6 @@
 import {
   CalendarDate,
+  type DateValue,
   getDayOfWeek,
   getLocalTimeZone,
   parseDate,
@@ -46,7 +47,7 @@ export function subtractDays(date: CalendarDate, count: number) {
   return date.subtract({ days: count })
 }
 
-export function isSameMonth(dateA: CalendarDate, dateB: CalendarDate) {
+export function isSameMonth(dateA: DateValue, dateB: DateValue) {
   return dateA.year === dateB.year && dateA.month === dateB.month
 }
 
@@ -59,7 +60,7 @@ export function isSameDay(dateA: CalendarDate, dateB: CalendarDate) {
 }
 
 export function formatToDDMMYYYY(date: string): string {
-  const dateParse = parseDate(date.split('T')[0])
+  const dateParse = parseDate(date.split('T')[0] ?? date)
   return new Intl.DateTimeFormat('fr-FR', {
     day: '2-digit',
     month: '2-digit',

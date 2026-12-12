@@ -80,7 +80,7 @@ export default function (form: Ref<TRecipeFormCreate>) {
         }
       )
 
-      form.value.steps[form.value.steps.length - 1].id = data.id
+      form.value.steps[form.value.steps.length - 1]!.id = data.id
 
       clearNuxtData(`recipe-${route.params.id}`)
     } catch {

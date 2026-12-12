@@ -32,8 +32,8 @@ const isUnAvailableDate = computed(() =>
   getUnvailableDate(selectDay.value.date)
 )
 
-const disabledOption = (option: RadioGroupItem) => {
-  if (!option) return
+const disabledOption = (option: RadioGroupItem | undefined) => {
+  if (!option || typeof option !== 'object') return
   option.disabled = true
   option.class = 'radio-disabled'
 }
@@ -63,8 +63,9 @@ const radioGroupItems = computed<RadioGroupItem[]>(() => {
     (planning) => planning.date === selectDay.value.date?.toString()
   )
 
-  if (index > -1) {
-    disabledOption(options[allUnavailableDate.value[index].type])
+  const unavailable = allUnavailableDate.value[index]
+  if (unavailable) {
+    disabledOption(options[unavailable.type])
   }
 
   return options

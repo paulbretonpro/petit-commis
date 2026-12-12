@@ -54,7 +54,14 @@ const handleUpdateItem = async () => {
 
     <template #footer>
       <div class="flex gap-4 w-full">
-        <UButton variant="outline" block @click="() => (open = false)"
+        <UButton
+          variant="outline"
+          block
+          @click="
+            () => {
+              open = false
+            }
+          "
           >Annuler</UButton
         >
         <UButton block :loading="pending" @click="handleUpdateItem"

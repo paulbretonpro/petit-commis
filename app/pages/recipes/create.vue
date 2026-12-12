@@ -24,9 +24,7 @@ const onSubmit = async () => {
   if (state.error) {
     const fieldsError = [
       ...new Set(
-        state.error.issues.map(
-          (err) => FIELD_NAME[err.path[0] as string as keyof FIELD_NAME]
-        )
+        state.error.issues.map((err) => FIELD_NAME[err.path[0] as string])
       ),
     ]
 

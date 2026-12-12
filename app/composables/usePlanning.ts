@@ -1,4 +1,5 @@
 import type { DateValue } from '@internationalized/date'
+import type { Ref } from 'vue'
 
 export default function () {
   const toast = useToast()
@@ -6,10 +7,10 @@ export default function () {
   const loading = ref(true)
   const btnLoading = ref(false)
 
-  const selectDay = ref<{ date: DateValue; type: number | undefined }>({
+  const selectDay = ref({
     date: today(),
     type: undefined,
-  })
+  }) as Ref<{ date: DateValue; type: number | undefined }>
 
   const handleAddRecipeToPlanning = async (
     recipeId: number,

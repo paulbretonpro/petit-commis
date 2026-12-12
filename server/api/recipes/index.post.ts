@@ -63,7 +63,10 @@ export default defineEventHandler(async (event) => {
           recipe_id: recipe.id,
           ingredient_id: ingredient.ingredientId,
           quantity: String(ingredient.quantity),
-          unit: ingredient.unit,
+          unit: ingredient.unit as
+            | Database['public']['Enums']['IngredientUnit']
+            | null
+            | undefined,
         }))
       )
 

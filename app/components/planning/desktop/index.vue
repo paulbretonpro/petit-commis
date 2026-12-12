@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CalendarDate } from '@internationalized/date'
+import type { Ref } from 'vue'
 import type { IPlanning } from '~~/server/api/planning/type'
 
 defineProps<{
@@ -8,7 +9,7 @@ defineProps<{
 
 const { dayIsSelected, handleSelectDaysToShoppingList } = useShoppingListStore()
 
-const currentMonthDate = ref<CalendarDate>(today())
+const currentMonthDate = ref(today()) as Ref<CalendarDate>
 const openEditDay = ref(false)
 const selectedDay = ref<CalendarDate>()
 const loading = ref(true)
@@ -84,9 +85,9 @@ const fetchPlannedDays = async () => {
     recipesPlanned.value = await $fetch<IPlanning[]>('/api/planning', {
       method: 'GET',
       params: {
-        date_start: visibleDays.value[0].day.toString(),
+        date_start: visibleDays.value[0]?.day.toString(),
         date_end:
-          visibleDays.value[visibleDays.value.length - 1].day.toString(),
+          visibleDays.value[visibleDays.value.length - 1]?.day.toString(),
         with_resources: true,
       },
     })
