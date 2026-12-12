@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { isMobile } = useDevice()
 
-const { recipes, fetchRecipes } = useSearchRecipes()
+const { recipes, fetchRecipes } = useSearchRecipes({ paginated: true })
 
 const skeletonLoading = ref(true)
 

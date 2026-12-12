@@ -3,7 +3,7 @@ const { filters, loading } = storeToRefs(useRecipesStore())
 const { handleResetFilter } = useRecipesStore()
 
 const { categories } = useCategories()
-const { fetchRecipes } = useSearchRecipes()
+const { fetchRecipes } = useSearchRecipes({ paginated: true })
 
 const open = ref(false)
 

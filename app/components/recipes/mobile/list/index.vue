@@ -49,6 +49,8 @@ const { filters } = storeToRefs(useRecipesStore())
         >
           <SharedCardRecipe :recipe />
         </NuxtLink>
+
+        <RecipesListLoadMore />
       </template>
 
       <div v-else class="text-center text-sm font-medium">

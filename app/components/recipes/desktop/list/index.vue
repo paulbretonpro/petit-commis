@@ -7,7 +7,7 @@ defineProps<{
   recipes: IRecipe[]
 }>()
 
-const { fetchRecipes, filters } = useSearchRecipes()
+const { fetchRecipes, filters } = useSearchRecipes({ paginated: true })
 
 const fetchRecipesDebounce = useDebounceFn(fetchRecipes, 600)
 
@@ -26,18 +26,18 @@ watch(filters, fetchRecipesDebounce, {
 
     <RecipesListSkeleton v-if="loading" class="grow" />
 
-    <div
-      v-else-if="recipes.length"
-      v-auto-animate
-      class="grow grid grid-cols-2 lg:grid-cols-3 gap-6"
-    >
-      <NuxtLink
-        v-for="recipe in recipes"
-        :key="recipe.id"
-        :to="`/recipes/${recipe.id}`"
-      >
-        <SharedCardRecipe :recipe />
-      </NuxtLink>
+    <div v-else-if="recipes.length" class="grow flex flex-col gap-6">
+      <div v-auto-animate class="grid grid-cols-2 lg:grid-cols-3 gap-6">
+        <NuxtLink
+          v-for="recipe in recipes"
+          :key="recipe.id"
+          :to="`/recipes/${recipe.id}`"
+        >
+          <SharedCardRecipe :recipe />
+        </NuxtLink>
+      </div>
+
+      <RecipesListLoadMore />
     </div>
 
     <div v-else class="grow text-center p-8 text-sm font-medium">
