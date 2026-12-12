@@ -46,14 +46,20 @@ const { data: markdown } = await useAsyncData('markdown', () =>
 
     <div class="flex flex-col sm:grid sm:grid-cols-2 gap-6 items-start">
       <div
-        class="md:sticky md:top-24 border border-gray-200 dark:border-neutral-800 rounded-lg max-h-96 w-full"
+        class="md:sticky md:top-24 border border-gray-200 dark:border-neutral-800 rounded-lg overflow-hidden w-full"
       >
+        <!-- Full available width, natural height capped at 20rem on mobile
+             and 28rem from sm up (cropped with object-cover beyond that). -->
         <img
           v-if="imageUrl"
           :src="imageUrl"
-          class="w-full h-full object-cover rounded-lg"
+          :alt="recipe.name"
+          class="block w-full h-auto max-h-80 sm:max-h-[28rem] object-cover"
         />
-        <div v-else class="flex items-center justify-center h-96">
+        <div
+          v-else
+          class="flex items-center justify-center w-full aspect-[4/3] max-h-80 sm:max-h-[28rem]"
+        >
           <UIcon :name="ICON_RECIPE_WITHOUT_IMAGE" class="w-10 h-10" />
         </div>
       </div>
