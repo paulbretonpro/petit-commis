@@ -17,7 +17,7 @@ const emit = defineEmits<{
     <div
       class="flex flex-col border border-gray-200 dark:border-neutral-800 rounded-lg divide-y divide-gray-200 dark:divide-neutral-800"
     >
-      <LazyShoppingListDesktopByIdSkeleton v-if="pending" />
+      <ShoppingListDesktopByIdSkeleton v-if="pending" />
 
       <SharedEmptyState
         v-else-if="error"

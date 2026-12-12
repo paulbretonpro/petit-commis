@@ -1,89 +1,65 @@
+<script setup lang="ts">
+// Mirrors RecipesById: page header (back button, title, planning and edit
+// buttons), category + servings badges, then the image next to the
+// markdown content (ingredients list, then steps).
+const { isMobile } = useDevice()
+
+const ingredients = ['w-2/5', 'w-1/2', 'w-1/3', 'w-3/5', 'w-2/5']
+const steps = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-3/4', 'w-2/3']
+</script>
+
 <template>
-  <div class="dark:bg-gray-900 text-white space-y-6">
-    <!-- Header -->
-    <div class="flex justify-between items-start">
-      <div class="space-y-2">
+  <div class="flex flex-col gap-6" aria-busy="true" aria-live="polite">
+    <span class="sr-only">Chargement de la recette…</span>
+
+    <!-- PageHeader -->
+    <div class="flex gap-2 items-center animate-pulse">
+      <div class="size-11 rounded-md bg-primary/10" />
+      <div class="h-6 w-48 sm:w-64 rounded bg-accented" />
+
+      <div class="ml-auto flex gap-4">
+        <div class="size-8 rounded-md bg-primary/15" />
         <div
-          class="h-6 w-40 bg-gray-200 dark:bg-gray-800 rounded animate-pulse"
+          class="h-8 rounded-md bg-primary/40"
+          :class="isMobile ? 'w-8' : 'w-28'"
         />
-        <div class="flex gap-2">
-          <div
-            class="h-6 w-24 bg-primary-400 dark:bg-primary-800 rounded-full animate-pulse"
-          />
-          <div
-            class="h-6 w-10 bg-primary-400 dark:bg-primary-800 rounded-full animate-pulse"
-          />
-        </div>
       </div>
-      <div
-        class="h-8 w-20 bg-primary-400 dark:bg-primary-800 rounded animate-pulse"
-      />
     </div>
 
-    <!-- Image & Ingrédients -->
-    <div class="flex flex-col md:flex-row gap-6">
+    <!-- Category + servings badges -->
+    <div class="flex gap-4 animate-pulse">
+      <div class="h-6 w-20 rounded-md bg-primary/30" />
+      <div class="h-6 w-12 rounded-md bg-primary/30" />
+    </div>
+
+    <div class="flex flex-col sm:grid sm:grid-cols-2 gap-6 items-start">
       <!-- Image -->
       <div
-        class="rounded-lg bg-gray-200 dark:bg-gray-800 h-64 w-full lg:w-1/2 animate-pulse"
+        class="w-full aspect-[4/3] max-h-96 rounded-lg border border-gray-200 dark:border-neutral-800 bg-elevated animate-pulse"
       />
 
-      <!-- Ingrédients -->
-      <div
-        class="rounded-lg ring ring-gray-200 dark:ring-gray-800 flex flex-col w-full lg:w-1/2"
-      >
-        <div class="p-4">
+      <!-- Markdown content -->
+      <div class="w-full animate-pulse">
+        <div class="h-6 w-32 rounded bg-accented mb-5" />
+        <div class="space-y-3 ps-6">
           <div
-            class="h-5 w-32 bg-gray-200 dark:bg-gray-800 rounded animate-pulse"
+            v-for="(width, index) in ingredients"
+            :key="index"
+            class="h-4 rounded bg-elevated"
+            :class="width"
           />
         </div>
-        <div class="flex-1 p-4 space-y-4 overflow-y-auto max-h-64">
-          <div class="flex items-center gap-3">
-            <div
-              class="h-6 w-6 bg-gray-200 dark:bg-primary-700 rounded-full animate-pulse"
-            />
-            <div
-              class="h-4 w-40 bg-gray-200 dark:bg-gray-800 rounded animate-pulse"
-            />
-          </div>
-          <div class="flex items-center gap-3">
-            <div
-              class="h-6 w-6 bg-gray-200 dark:bg-primary-700 rounded-full animate-pulse"
-            />
-            <div
-              class="h-4 w-32 bg-gray-200 dark:bg-gray-800 rounded animate-pulse"
-            />
-          </div>
-          <div class="flex items-center gap-3">
-            <div
-              class="h-6 w-6 bg-gray-200 dark:bg-primary-700 rounded-full animate-pulse"
-            />
-            <div
-              class="h-4 w-44 bg-gray-200 dark:bg-gray-800 rounded animate-pulse"
-            />
-          </div>
-          <div class="flex items-center gap-3">
-            <div
-              class="h-6 w-6 bg-gray-200 dark:bg-primary-700 rounded-full animate-pulse"
-            />
-            <div
-              class="h-4 w-24 bg-gray-200 dark:bg-gray-800 rounded animate-pulse"
-            />
-          </div>
+
+        <div class="h-6 w-24 rounded bg-accented mt-8 mb-5" />
+        <div class="space-y-3">
+          <div
+            v-for="(width, index) in steps"
+            :key="index"
+            class="h-4 rounded bg-elevated"
+            :class="width"
+          />
         </div>
       </div>
-    </div>
-
-    <!-- Étapes -->
-    <div class="rounded-lg ring ring-gray-200 dark:ring-gray-800 p-4 space-y-3">
-      <div
-        class="h-5 w-20 bg-gray-200 dark:bg-gray-800 rounded animate-pulse"
-      />
-      <div class="flex gap-2">
-        <div
-          class="h-6 w-20 bg-primary-300 dark:bg-primary-700 rounded-full animate-pulse"
-        />
-      </div>
-      <div class="h-16 bg-gray-200 dark:bg-gray-800 rounded animate-pulse" />
     </div>
   </div>
 </template>

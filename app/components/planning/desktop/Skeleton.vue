@@ -1,62 +1,58 @@
 <script setup lang="ts">
-const days = [
-  // Semaine 1
-  { date: 29, isOtherMonth: true, isHighlighted: true },
-  { date: 30, isOtherMonth: true, isHighlighted: true },
-  { date: 1, isOtherMonth: false },
-  { date: 2, isOtherMonth: false },
-  { date: 3, isOtherMonth: false },
-  { date: 4, isOtherMonth: false },
-  { date: 5, isOtherMonth: false },
-  // Semaine 2
-  { date: 6, isOtherMonth: false },
-  { date: 7, isOtherMonth: false },
-  { date: 8, isOtherMonth: false },
-  { date: 9, isOtherMonth: false },
-  { date: 10, isOtherMonth: false },
-  { date: 11, isOtherMonth: false },
-  { date: 12, isOtherMonth: false },
-  // Semaine 3
-  { date: 13, isOtherMonth: false },
-  { date: 14, isOtherMonth: false },
-  { date: 15, isOtherMonth: false },
-  { date: 16, isOtherMonth: false },
-  { date: 17, isOtherMonth: false },
-  { date: 18, isOtherMonth: false },
-  { date: 19, isOtherMonth: false },
-  // Semaine 4
-  { date: 20, isOtherMonth: false },
-  { date: 21, isOtherMonth: false },
-  { date: 22, isOtherMonth: false },
-  { date: 23, isOtherMonth: false },
-  { date: 24, isOtherMonth: false },
-  { date: 25, isOtherMonth: false },
-  { date: 26, isOtherMonth: false },
-  // Semaine 5
-  { date: 27, isOtherMonth: false },
-  { date: 28, isOtherMonth: false },
-  { date: 29, isOtherMonth: false },
-  { date: 30, isOtherMonth: false },
-  { date: 31, isOtherMonth: false },
-  { date: 1, isOtherMonth: true, isHighlighted: true },
-  { date: 2, isOtherMonth: true, isHighlighted: true },
-]
+import type { CalendarDate } from '@internationalized/date'
+
+// Mirrors the desktop calendar grid: same days as the loaded month (5 or 6
+// weeks), days outside the month greyed, day number on top and a few meal
+// badge placeholders.
+const props = defineProps<{
+  days: CalendarDate[]
+  month: CalendarDate
+}>()
+
+// Deterministic sprinkle of meal placeholders, so the grid doesn't look empty
+const hasLunch = (index: number) => index % 3 === 1
+const hasDinner = (index: number) => index % 4 === 2
+
+const cells = computed(() =>
+  props.days.map((day, index) => ({
+    day,
+    isOtherMonth: !isSameMonth(day, props.month),
+    isToday: !day.compare(today()),
+    lunch: hasLunch(index),
+    dinner: hasDinner(index),
+  }))
+)
 </script>
 
 <template>
-  <div class="grid grid-cols-7 gap-2 mt-2">
+  <div class="grid grid-cols-7 gap-2 mt-2" aria-busy="true" aria-live="polite">
+    <span class="sr-only">Chargement du planning…</span>
     <div
-      v-for="(day, index) in days"
+      v-for="(cell, index) in cells"
       :key="index"
-      :class="[
-        'h-30 flex p-4 text-sm rounded-md animate-pulse',
-        day.isOtherMonth
-          ? 'border border-gray-200 dark:border-neutral-800 text-gray-500'
-          : 'border border-gray-200 dark:border-neutral-800 text-gray-300',
-        day.isHighlighted ? 'bg-gray-200 dark:bg-neutral-800' : '',
-      ]"
+      class="border border-gray-200 dark:border-neutral-800 rounded-lg h-30 p-4 overflow-hidden"
+      :class="{ 'bg-gray-100 dark:bg-neutral-800': cell.isOtherMonth }"
     >
-      {{ day.date }}
+      <div class="flex items-center h-6">
+        <div
+          class="text-xs font-semibold"
+          :class="cell.isToday ? 'text-primary font-bold' : 'text-gray-700'"
+        >
+          {{ cell.day.day }}
+        </div>
+      </div>
+
+      <div
+        v-if="!cell.isOtherMonth"
+        class="grid grid-rows-2 gap-2 mt-1 animate-pulse"
+      >
+        <div class="h-6">
+          <div v-if="cell.lunch" class="h-6 w-4/5 rounded-md bg-primary/30" />
+        </div>
+        <div class="h-6">
+          <div v-if="cell.dinner" class="h-6 w-3/5 rounded-md bg-info/30" />
+        </div>
+      </div>
     </div>
   </div>
 </template>

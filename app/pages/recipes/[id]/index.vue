@@ -4,5 +4,5 @@ const { recipe } = useRecipeById()
 
 <template>
   <LazyRecipesById v-if="recipe" :recipe />
-  <LazyRecipesByIdSkeleton v-else />
+  <RecipesByIdSkeleton v-else />
 </template>

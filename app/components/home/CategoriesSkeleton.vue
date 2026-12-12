@@ -1,19 +1,30 @@
-<template>
-  <div class="flex flex-wrap gap-8">
-    <div
-      v-for="index in 5"
-      :key="index"
-      class="flex rounded-lg h-20 shadow overflow-hidden animate-pulse cursor-pointer"
-    >
-      <!-- Image placeholder -->
-      <div class="w-20 h-full bg-gray-200 dark:bg-gray-700" />
+<script setup lang="ts">
+const widths = [
+  'lg:w-16',
+  'lg:w-12',
+  'lg:w-20',
+  'lg:w-20',
+  'lg:w-16',
+  'lg:w-20',
+]
+</script>
 
-      <!-- Texte placeholder -->
-      <div
-        class="w-40 bg-gray-100 dark:bg-gray-800 flex items-center px-6 py-4"
-      >
-        <div class="h-4 w-3/4 bg-gray-300 dark:bg-gray-600 rounded" />
-      </div>
-    </div>
+<!--
+  Mirrors the category badges of HomeSectionCatogries
+  (UBadge, variant subtle, size xl: 32px high, rounded-md).
+-->
+<template>
+  <div
+    class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:flex lg:flex-wrap gap-6"
+    aria-busy="true"
+    aria-live="polite"
+  >
+    <span class="sr-only">Chargement des catégories…</span>
+    <div
+      v-for="(width, index) in widths"
+      :key="index"
+      :class="width"
+      class="h-8 rounded-md bg-primary/10 ring ring-inset ring-primary/25 animate-pulse"
+    />
   </div>
 </template>
