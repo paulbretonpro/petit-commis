@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import type { EditorToolbarItem } from '@nuxt/ui'
 import { TextAlign } from '@tiptap/extension-text-align'
-import type { TRecipeFormCreate } from '~/utils/types/recipes'
 
-const form = defineModel<TRecipeFormCreate>('form', { required: true })
+const content = defineModel<string | undefined>({ required: true })
 
 const items: EditorToolbarItem[] = [
   { kind: 'mark', mark: 'bold', icon: 'i-lucide-bold' },
@@ -18,9 +17,7 @@ const items: EditorToolbarItem[] = [
   { kind: 'link', icon: 'i-lucide-link' },
 ]
 
-onMounted(() => {
-  if (!form.value.content) {
-    form.value.content = `
+const RECIPE_TEMPLATE = `
 ### Ingrédients :
 
 *
@@ -28,6 +25,10 @@ onMounted(() => {
 ### Étapes :
 
 `
+
+onMounted(() => {
+  if (!content.value?.trim()) {
+    content.value = RECIPE_TEMPLATE
   }
 })
 </script>
@@ -38,7 +39,7 @@ onMounted(() => {
   >
     <UEditor
       v-slot="{ editor }"
-      v-model="form.content"
+      v-model="content"
       :extensions="[
         TextAlign.configure({
           types: ['heading', 'paragraph'],
@@ -49,14 +50,14 @@ onMounted(() => {
         mode: 'everyLine',
       }"
       :ui="{
-        content: 'px-4 pb-4',
+        content: 'px-4 pb-4 min-h-64',
       }"
       content-type="markdown"
     >
       <UEditorToolbar
         :editor="editor"
         :items="items"
-        class="border-b border-gray-200 dark:border-neutral-800 p-2 mb-4 bg-white dark:bg-neutral-900"
+        class="border-b border-gray-200 dark:border-neutral-800 p-2 mb-4 bg-white dark:bg-neutral-900 overflow-x-auto"
       />
     </UEditor>
   </div>

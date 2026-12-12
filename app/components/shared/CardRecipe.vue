@@ -11,11 +11,7 @@ const user = useSupabaseUser()
 const { getImage, imageUrl } = useRecipeImage()
 
 if (props.recipe.hasImage) {
-  getImage(props.recipe.id!, {
-    transform: {
-      height: 300,
-    },
-  })
+  getImage(props.recipe.id!, 'thumb')
 }
 </script>
 

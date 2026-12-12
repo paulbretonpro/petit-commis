@@ -7,7 +7,7 @@ import { RecipeFormEditSchema } from '~~/app/utils/types/recipes'
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
 
-  // Récupération de l'id du planning
+  // Récupération de l'id de la recette
   const recipeId = getRequiredUrlParams(event)
 
   // Récupération de l'utilisateur connecté
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
 
   const body = await readValidatedBody(event, RecipeFormEditSchema.parse)
 
-  // Vérification si la recette appartient à l'utilisateur connecté
+  // Mise à jour uniquement si la recette appartient à l'utilisateur connecté
   const { error } = await client
     .from(TableEnum.RECIPES)
     .update({
@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
       description: body.description,
       nb_persons: body.nbPersons,
       category_id: body.category,
+      ...(body.content !== undefined ? { content: body.content } : {}),
     })
     .eq('id', recipeId)
     .eq('owner_id', user.id)
