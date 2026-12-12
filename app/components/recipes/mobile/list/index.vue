@@ -40,7 +40,7 @@ const { filters } = storeToRefs(useRecipesStore())
       </template>
     </UInput>
 
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 gap-4">
       <template v-if="recipes.length">
         <NuxtLink
           v-for="recipe in recipes"
@@ -51,7 +51,7 @@ const { filters } = storeToRefs(useRecipesStore())
         </NuxtLink>
       </template>
 
-      <div v-else class="col-span-2 text-center text-sm font-medium">
+      <div v-else class="text-center text-sm font-medium">
         Aucune recette
       </div>
     </div>
