@@ -4,6 +4,11 @@ import type { IShoppingListItem } from '~/utils/types/shoppingList'
 defineProps<{
   ingredients: IShoppingListItem[]
   pending: boolean
+  error?: boolean
+}>()
+
+const emit = defineEmits<{
+  retry: []
 }>()
 </script>
 
@@ -14,6 +19,20 @@ defineProps<{
     >
       <LazyShoppingListDesktopByIdSkeleton v-if="pending" />
 
+      <SharedEmptyState
+        v-else-if="error"
+        error
+        icon="material-symbols:error-outline-rounded"
+        title="Impossible de charger la liste"
+        description="Vérifiez votre connexion puis réessayez."
+      >
+        <UButton
+          label="Réessayer"
+          icon="material-symbols:refresh-rounded"
+          @click="emit('retry')"
+        />
+      </SharedEmptyState>
+
       <template v-else-if="ingredients.length">
         <ShoppingListDesktopByIdItem
           v-for="item in ingredients"
@@ -22,12 +41,12 @@ defineProps<{
         />
       </template>
 
-      <div
+      <SharedEmptyState
         v-else
-        class="text-sm font-medium p-4 text-center text-gray-200 dark:text-neutral-500"
-      >
-        Aucun item
-      </div>
+        icon="material-symbols:shopping-cart-outline-rounded"
+        title="Cette liste est vide"
+        description="Les jours choisis ne contenaient aucune recette avec des ingrédients."
+      />
     </div>
     <ShoppingListDesktopByIdButtonAddIngredient />
   </div>

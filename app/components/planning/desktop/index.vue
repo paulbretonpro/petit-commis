@@ -13,6 +13,7 @@ const currentMonthDate = ref(today()) as Ref<CalendarDate>
 const openEditDay = ref(false)
 const selectedDay = ref<CalendarDate>()
 const loading = ref(true)
+const error = ref(false)
 const recipesPlanned = ref<IPlanning[]>([])
 
 const recipeByDay = computed(() => {
@@ -78,8 +79,16 @@ const visibleDays = computed<
   }))
 })
 
+const isMonthEmpty = computed(() =>
+  visibleDays.value.every(
+    ({ day, lunch, dinner }) =>
+      !isSameMonth(day, currentMonthDate.value) || (!lunch && !dinner)
+  )
+)
+
 const fetchPlannedDays = async () => {
   loading.value = true
+  error.value = false
 
   try {
     recipesPlanned.value = await $fetch<IPlanning[]>('/api/planning', {
@@ -91,6 +100,8 @@ const fetchPlannedDays = async () => {
         with_resources: true,
       },
     })
+  } catch {
+    error.value = true
   } finally {
     loading.value = false
   }
@@ -141,29 +152,55 @@ onMounted(fetchPlannedDays)
 
     <PlanningDesktopSkeleton v-if="loading" />
 
-    <div v-else class="grid grid-cols-7 gap-2 mt-2">
-      <div
-        v-for="({ day, lunch, dinner }, index) in visibleDays"
-        :key="index"
-        class="border border-gray-200 dark:border-neutral-800 rounded-lg h-30 p-4 cursor-pointer overflow-hidden"
-        :class="{
-          'bg-gray-100 dark:bg-neutral-800': !isSameMonth(
-            day,
-            currentMonthDate
-          ),
-        }"
-        @click="setRecipeDay(day)"
-      >
-        <PlanningDesktopDay
-          :day
-          :lunch
-          :dinner
-          :edit-mode
-          :is-selected="dayIsSelected(day)"
-          @select-day="handleSelectDaysToShoppingList"
-        />
+    <SharedEmptyState
+      v-else-if="error"
+      error
+      icon="material-symbols:error-outline-rounded"
+      title="Impossible de charger le planning"
+      description="Vérifiez votre connexion puis réessayez."
+    >
+      <UButton
+        label="Réessayer"
+        icon="material-symbols:refresh-rounded"
+        @click="fetchPlannedDays"
+      />
+    </SharedEmptyState>
+
+    <template v-else>
+      <UAlert
+        v-if="isMonthEmpty"
+        icon="material-symbols:calendar-add-on-outline-rounded"
+        color="primary"
+        variant="subtle"
+        title="Aucun repas prévu ce mois-ci"
+        description="Cliquez sur un jour pour y ajouter une recette ou une note."
+        class="mt-2"
+      />
+
+      <div class="grid grid-cols-7 gap-2 mt-2">
+        <div
+          v-for="({ day, lunch, dinner }, index) in visibleDays"
+          :key="index"
+          class="border border-gray-200 dark:border-neutral-800 rounded-lg h-30 p-4 cursor-pointer overflow-hidden"
+          :class="{
+            'bg-gray-100 dark:bg-neutral-800': !isSameMonth(
+              day,
+              currentMonthDate
+            ),
+          }"
+          @click="setRecipeDay(day)"
+        >
+          <PlanningDesktopDay
+            :day
+            :lunch
+            :dinner
+            :edit-mode
+            :is-selected="dayIsSelected(day)"
+            @select-day="handleSelectDaysToShoppingList"
+          />
+        </div>
       </div>
-    </div>
+    </template>
   </div>
 
   <LazyPlanningModalEditPlanning

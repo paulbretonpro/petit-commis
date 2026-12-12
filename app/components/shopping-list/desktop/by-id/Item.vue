@@ -7,6 +7,7 @@ const props = defineProps<{
 }>()
 
 const { fetchShoppingListItem } = useShoppingListItemStore()
+const toast = useToast()
 
 const route = useRoute()
 
@@ -26,6 +27,12 @@ const handleDelete = async () => {
     )
 
     await fetchShoppingListItem(props.ingredient.shoppingListId)
+  } catch {
+    toast.add({
+      title: 'Suppression impossible',
+      description: `« ${props.ingredient.ingredient.name} » n'a pas pu être retiré de la liste. Réessayez dans un instant.`,
+      color: 'error',
+    })
   } finally {
     pending.value = false
   }

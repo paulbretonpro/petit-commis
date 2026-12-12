@@ -3,14 +3,13 @@ import type { IRecipe } from '~~/server/api/recipes/type'
 
 export default function () {
   const recipeStore = useRecipesStore()
-  const { loading, filters, cache, recipes } = storeToRefs(recipeStore)
+  const { loading, error, filters, cache, recipes } = storeToRefs(recipeStore)
 
   const fetchRecipes = async () => {
     loading.value = true
+    error.value = false
 
-    const key = `recipes-${Object.values(filters.value)
-      .filter((value) => !!value && String(value).trim().length)
-      .join('-')}`
+    const key = `recipes-${JSON.stringify(filters.value)}`
 
     try {
       if (cache.value.has(key)) {
@@ -23,14 +22,20 @@ export default function () {
         params: {
           search: filters.value.search,
           categoryId: filters.value.categoryId,
+          mealType: filters.value.mealType,
+          notRecent: filters.value.notRecent || undefined,
         },
       })
 
-      recipeStore.setCacheKey(key, newRecipes)
+      // Meal / "ça fait longtemps" filters depend on the planning, which changes often
+      if (!filters.value.mealType && !filters.value.notRecent) {
+        recipeStore.setCacheKey(key, newRecipes)
+      }
 
       recipes.value = newRecipes
-    } catch (error) {
-      console.error(error)
+    } catch (e) {
+      console.error(e)
+      error.value = true
     } finally {
       loading.value = false
     }
@@ -39,6 +44,7 @@ export default function () {
   const fetchDebounceRecipes = useDebounceFn(fetchRecipes, 500)
 
   return {
+    error,
     fetchDebounceRecipes,
     fetchRecipes,
     filters,

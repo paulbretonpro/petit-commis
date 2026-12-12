@@ -63,6 +63,8 @@ const handleApply = () => {
             class="w-full"
           />
         </UFormField>
+
+        <RecipesListMealFilters />
       </div>
     </template>
 
