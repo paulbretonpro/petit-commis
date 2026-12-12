@@ -29,7 +29,15 @@ if (props.recipe.id) {
     >
       <div class="relative">
         <div v-if="imageUrl" class="w-full h-48 overflow-hidden">
-          <img :src="imageUrl" class="h-full w-full object-cover" />
+          <img
+            :src="imageUrl"
+            :alt="recipe.name"
+            width="400"
+            height="192"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover"
+          />
         </div>
         <div v-else class="flex items-center justify-center h-48 bg-elevated">
           <UIcon

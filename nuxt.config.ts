@@ -17,6 +17,12 @@ export default defineNuxtConfig({
     '@nuxtjs/mdc'
   ],
   css: ['~/assets/css/main.css'],
+  ui: {
+    experimental: {
+      // Only generate the CSS of the Nuxt UI components the app uses
+      componentDetection: true,
+    },
+  },
   routeRules: {
     '/home': { ssr: false },
     '/': { prerender: true },
