@@ -85,7 +85,6 @@ const handleError = (event: FormErrorEvent) => {
             <UInput
               v-model="state.name"
               placeholder="Ex. Lasagnes de grand-mère"
-              autofocus
               size="lg"
               class="w-full"
             />
