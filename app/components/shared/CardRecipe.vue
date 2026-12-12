@@ -21,15 +21,17 @@ if (props.recipe.hasImage) {
 
 <template>
   <NuxtLink :custom="withoutLink" :to="`/recipes/${recipe.id}`">
-    <div class="rounded-xl shadow dark:shadow-xl overflow-hidden">
+    <div
+      class="rounded-xl bg-default ring ring-default shadow-sm overflow-hidden transition hover:shadow-md hover:-translate-y-0.5"
+    >
       <div class="relative">
         <div v-if="imageUrl" class="w-full h-48 overflow-hidden">
           <img :src="imageUrl" class="h-full w-full object-cover" />
         </div>
-        <div v-else class="flex items-center justify-center h-48">
+        <div v-else class="flex items-center justify-center h-48 bg-elevated">
           <UIcon
             :name="ICON_RECIPE_WITHOUT_IMAGE"
-            class="w-16 h-16 text-gray-400"
+            class="w-16 h-16 text-dimmed"
           />
         </div>
         <UBadge

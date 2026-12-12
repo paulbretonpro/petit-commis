@@ -16,7 +16,7 @@
       </div>
       <div class="px-4 pb-4">
         <div
-          class="h-8 w-full border border-green-800 text-green-600 text-sm font-medium flex items-center justify-center rounded cursor-pointer"
+          class="h-8 w-full border border-primary/40 text-primary text-sm font-medium flex items-center justify-center rounded cursor-pointer"
         >
           + Ajouter au menu
         </div>
