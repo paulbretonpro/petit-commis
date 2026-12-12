@@ -12,7 +12,7 @@ const emit = defineEmits(['open-recipe'])
 <template>
   <div class="space-y-4">
     <div class="flex justify-between">
-      <div class="text-xl font-semibold">Recettes favorites</div>
+      <h2 class="font-display text-2xl font-semibold">Recettes favorites</h2>
       <NuxtLink to="/recipes">
         <UButton
           variant="link"

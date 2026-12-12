@@ -34,6 +34,14 @@ const items = computed<NavigationMenuItem[]>(() => [
 
 <template>
   <UHeader title="Petit commis" to="/home" mode="drawer">
+    <template #title>
+      <UIcon
+        name="material-symbols:chef-hat-outline-rounded"
+        class="size-7 self-center"
+      />
+      <span>Petit commis</span>
+    </template>
+
     <UNavigationMenu :items />
 
     <template #right>

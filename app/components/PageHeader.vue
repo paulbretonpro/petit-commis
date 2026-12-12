@@ -17,7 +17,7 @@ const handleGoBack = () => router.back()
     />
     <div
       v-if="title"
-      class="text-2xl font-semibold truncate"
+      class="font-display text-2xl font-semibold truncate"
       @click="handleGoBack"
     >
       {{ title }}

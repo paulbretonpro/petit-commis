@@ -1,6 +1,85 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 
+/*
+ * Petit Commis theme: "cuisine chaleureuse"
+ * - primary: terracotta (tomato, copper pans)
+ * - secondary: sage (fresh herbs)
+ * - neutral: stone (warm greys)
+ * - fonts: Fraunces for titles, DM Sans for text
+ */
+@theme static {
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+
+  --color-terracotta-50: #fdf5f1;
+  --color-terracotta-100: #fbe8de;
+  --color-terracotta-200: #f6cdb9;
+  --color-terracotta-300: #efab8c;
+  --color-terracotta-400: #e6805a;
+  --color-terracotta-500: #dc6237;
+  --color-terracotta-600: #c94d27;
+  --color-terracotta-700: #a73d21;
+  --color-terracotta-800: #873421;
+  --color-terracotta-900: #6e2e1f;
+  --color-terracotta-950: #3b140c;
+
+  --color-sage-50: #f5f7f2;
+  --color-sage-100: #e8ede0;
+  --color-sage-200: #d2dcc3;
+  --color-sage-300: #b2c49c;
+  --color-sage-400: #91a874;
+  --color-sage-500: #738c56;
+  --color-sage-600: #5a6f42;
+  --color-sage-700: #475836;
+  --color-sage-800: #3b472f;
+  --color-sage-900: #333d2a;
+  --color-sage-950: #191f13;
+}
+
+/*
+ * Hard-coded gray-* utilities (skeletons, borders) follow the theme's
+ * neutral palette, so they stay warm and consistent with Nuxt UI.
+ */
+@theme inline {
+  --color-gray-50: var(--ui-color-neutral-50);
+  --color-gray-100: var(--ui-color-neutral-100);
+  --color-gray-200: var(--ui-color-neutral-200);
+  --color-gray-300: var(--ui-color-neutral-300);
+  --color-gray-400: var(--ui-color-neutral-400);
+  --color-gray-500: var(--ui-color-neutral-500);
+  --color-gray-600: var(--ui-color-neutral-600);
+  --color-gray-700: var(--ui-color-neutral-700);
+  --color-gray-800: var(--ui-color-neutral-800);
+  --color-gray-900: var(--ui-color-neutral-900);
+  --color-gray-950: var(--ui-color-neutral-950);
+}
+
+:root {
+  --ui-radius: 0.5rem;
+
+  /* Darker shades in light mode keep white text readable on solid buttons */
+  --ui-primary: var(--ui-color-primary-600);
+  --ui-secondary: var(--ui-color-secondary-600);
+
+  /* Warm paper background instead of pure white */
+  --ui-bg: #fcfaf7;
+}
+
+.dark {
+  --ui-bg: var(--ui-color-neutral-900);
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-secondary: var(--ui-color-secondary-400);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
 .radio-disabled {
   opacity: 0.5;
   cursor: not-allowed;

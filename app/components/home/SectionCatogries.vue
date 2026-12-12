@@ -11,7 +11,7 @@ defineEmits(['open-category'])
 
 <template>
   <div class="space-y-4">
-    <div class="text-xl font-semibold">Catégories</div>
+    <h2 class="font-display text-2xl font-semibold">Catégories</h2>
 
     <LazyHomeCategoriesSkeleton v-if="loading" />
 
