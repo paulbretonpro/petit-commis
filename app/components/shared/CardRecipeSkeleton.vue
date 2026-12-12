@@ -1,25 +1,27 @@
+<!--
+  Mirrors SharedCardRecipe: image area with the servings badge,
+  then the title line and the category + "add to planning" line.
+-->
 <template>
   <div
-    class="rounded-xl shadow dark:shadow-xl overflow-hidden animate-pulse w-80"
+    class="rounded-xl bg-default ring ring-default shadow-sm overflow-hidden animate-pulse"
   >
-    <!-- Image placeholder -->
-    <div class="relative bg-gray-200 dark:bg-gray-700 h-52 w-full">
-      <div
-        class="absolute bottom-3 left-4 h-6 w-20 bg-gray-300 dark:bg-gray-600 rounded-md"
-      />
+    <!-- Image area -->
+    <div class="relative h-48 bg-elevated">
+      <!-- Servings badge -->
+      <div class="absolute bottom-3 left-4 h-6 w-12 rounded-md bg-primary/30" />
     </div>
 
-    <!-- Text placeholder -->
-    <div class="space-y-2 p-4">
-      <!-- Titre -->
-      <div class="h-5 bg-gray-300 dark:bg-gray-600 rounded w-3/4" />
+    <div class="space-y-1 p-4">
+      <!-- Title -->
+      <div class="flex h-6 items-center">
+        <div class="h-4 w-3/4 rounded bg-accented" />
+      </div>
 
-      <div class="flex items-center justify-between gap-2">
-        <!-- Catégorie -->
-        <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded w-1/3" />
-
-        <!-- Bouton -->
-        <div class="h-8 bg-gray-300 dark:bg-gray-600 rounded w-8" />
+      <!-- Category + add to planning button -->
+      <div class="flex h-8 items-center justify-between gap-2">
+        <div class="h-4 w-1/3 rounded bg-secondary/25" />
+        <div class="size-8 rounded-md bg-primary/15" />
       </div>
     </div>
   </div>

@@ -51,7 +51,7 @@ const onSubmit = async (data: TRecipeFormValid) => {
 </script>
 
 <template>
-  <LazyRecipesByIdSkeleton v-if="loading" />
+  <RecipesFormSkeleton v-if="loading" />
   <RecipesForm
     v-else
     v-model:state="state"

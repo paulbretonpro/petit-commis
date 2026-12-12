@@ -150,7 +150,11 @@ onMounted(fetchPlannedDays)
       <div v-for="(day, index) in WEEK_DAYS_LABELS" :key="index">{{ day }}</div>
     </div>
 
-    <PlanningDesktopSkeleton v-if="loading" />
+    <PlanningDesktopSkeleton
+      v-if="loading"
+      :days="visibleDays.map(({ day }) => day)"
+      :month="currentMonthDate"
+    />
 
     <SharedEmptyState
       v-else-if="error"

@@ -13,7 +13,7 @@ defineEmits(['open-category'])
   <div class="space-y-4">
     <h2 class="font-display text-2xl font-semibold">Catégories</h2>
 
-    <LazyHomeCategoriesSkeleton v-if="loading" />
+    <HomeCategoriesSkeleton v-if="loading" />
 
     <div
       v-else

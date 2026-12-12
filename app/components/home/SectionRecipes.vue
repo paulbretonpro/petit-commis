@@ -22,12 +22,21 @@ const emit = defineEmits(['open-recipe'])
       </NuxtLink>
     </div>
 
-    <div v-if="loading" class="flex gap-6 overflow-hidden">
-      <SharedCardRecipeSkeleton
-        v-for="index in 5"
+    <!-- Same track as the UCarousel below: -ms-4 container, ps-4 items -->
+    <div
+      v-if="loading"
+      class="flex -ms-4 gap-6 overflow-hidden"
+      aria-busy="true"
+      aria-live="polite"
+    >
+      <span class="sr-only">Chargement des recettes favorites…</span>
+      <div
+        v-for="index in 4"
         :key="index"
-        class="min-w-72 snap-center"
-      />
+        class="min-w-0 shrink-0 ps-4 basis-1/2 sm:basis-1/3 md:basis-1/4"
+      >
+        <SharedCardRecipeSkeleton />
+      </div>
     </div>
 
     <template v-else>

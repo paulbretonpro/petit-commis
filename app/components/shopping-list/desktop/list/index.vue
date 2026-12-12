@@ -11,7 +11,7 @@ const { data, pending, error, refresh } = useFetch<
   <div
     class="flex flex-col max-w-96 mx-auto border border-gray-200 dark:border-neutral-800 rounded-lg divide-y divide-gray-200 dark:divide-neutral-800"
   >
-    <LazyShoppingListDesktopListSkeleton v-if="pending" />
+    <ShoppingListDesktopListSkeleton v-if="pending" />
 
     <SharedEmptyState
       v-else-if="error"
