@@ -15,6 +15,11 @@ export const useRecipesStore = defineStore('recipes', () => {
   const error = ref(false)
   const recipes = ref<IRecipe[]>([])
 
+  // Pagination state of the recipe list (see useSearchRecipes)
+  const page = ref(0)
+  const hasMore = ref(false)
+  const loadingMore = ref(false)
+
   const filters = ref<IRecipeFilters>({
     search: undefined,
     categoryId: undefined,
@@ -39,7 +44,10 @@ export const useRecipesStore = defineStore('recipes', () => {
     filters,
     handleResetFilter,
     hasActiveFilters,
+    hasMore,
     loading,
+    loadingMore,
+    page,
     recipes,
   }
 })

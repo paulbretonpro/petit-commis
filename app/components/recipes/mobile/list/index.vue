@@ -8,7 +8,7 @@ defineProps<{
 
 const { filters, error, hasActiveFilters } = storeToRefs(useRecipesStore())
 const { handleResetFilter } = useRecipesStore()
-const { fetchRecipes } = useSearchRecipes()
+const { fetchRecipes } = useSearchRecipes({ paginated: true })
 </script>
 
 <template>
@@ -51,6 +51,8 @@ const { fetchRecipes } = useSearchRecipes()
         >
           <SharedCardRecipe :recipe />
         </NuxtLink>
+
+        <RecipesListLoadMore />
       </template>
 
       <SharedEmptyState

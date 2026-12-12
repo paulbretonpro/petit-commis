@@ -7,7 +7,7 @@ defineProps<{
   recipes: IRecipe[]
 }>()
 
-const { fetchRecipes, filters, error } = useSearchRecipes()
+const { fetchRecipes, filters, error } = useSearchRecipes({ paginated: true })
 const { hasActiveFilters } = storeToRefs(useRecipesStore())
 const { handleResetFilter } = useRecipesStore()
 
@@ -43,18 +43,18 @@ watch(filters, fetchRecipesDebounce, {
       />
     </SharedEmptyState>
 
-    <div
-      v-else-if="recipes.length"
-      v-auto-animate
-      class="grow grid grid-cols-2 lg:grid-cols-3 gap-6"
-    >
-      <NuxtLink
-        v-for="recipe in recipes"
-        :key="recipe.id"
-        :to="`/recipes/${recipe.id}`"
-      >
-        <SharedCardRecipe :recipe />
-      </NuxtLink>
+    <div v-else-if="recipes.length" class="grow flex flex-col gap-6">
+      <div v-auto-animate class="grid grid-cols-2 lg:grid-cols-3 gap-6">
+        <NuxtLink
+          v-for="recipe in recipes"
+          :key="recipe.id"
+          :to="`/recipes/${recipe.id}`"
+        >
+          <SharedCardRecipe :recipe />
+        </NuxtLink>
+      </div>
+
+      <RecipesListLoadMore />
     </div>
 
     <SharedEmptyState

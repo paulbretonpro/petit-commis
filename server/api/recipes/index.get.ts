@@ -4,6 +4,7 @@ import useChangeCaseObject from '~/composables/useChangeCaseObject'
 import type { Database } from '~~/database.types'
 import { getUser } from '~~/server/functions/check-params'
 import { TableEnum } from '~~/shared/types/database-type'
+import { RECIPES_PAGE_SIZE } from '~~/shared/utils/recipes-pagination'
 
 /** Number of days without being planned for a recipe to count as "ça fait longtemps". */
 const NOT_RECENT_DAYS = 30
@@ -19,6 +20,10 @@ const ParamsSchema = z.object({
     .enum(['true', 'false'])
     .nullish()
     .transform((value) => value === 'true'),
+  // Pagination (optional): when `page` is omitted, every recipe is returned,
+  // so callers that need the full list (planning, home search) keep working.
+  page: z.coerce.number().int().min(0).optional(),
+  pageSize: z.coerce.number().int().min(1).max(100).default(RECIPES_PAGE_SIZE),
 })
 
 export default defineEventHandler(async (event) => {
@@ -40,6 +45,8 @@ export default defineEventHandler(async (event) => {
     )
     .eq('owner_id', user.id)
     .order('created_at', { ascending: false })
+    // Tie-breaker so pages stay stable when two recipes share a timestamp
+    .order('id', { ascending: false })
 
   if (params.search) {
     query.ilike('name', `%${params.search}%`)
@@ -92,6 +99,11 @@ export default defineEventHandler(async (event) => {
     if (recentIds.length) {
       query.not('id', 'in', `(${recentIds.join(',')})`)
     }
+  }
+
+  if (params.page !== undefined) {
+    const from = params.page * params.pageSize
+    query.range(from, from + params.pageSize - 1)
   }
 
   const { data, error } = await query
