@@ -9,9 +9,7 @@ const { isMobile } = useDevice()
 
 const { getImage, imageUrl } = useRecipeImage()
 
-if (props.recipe.hasImage) {
-  getImage(props.recipe.id)
-}
+getImage(props.recipe)
 
 const { data: markdown } = await useAsyncData('markdown', () =>
   parseMarkdown(props.recipe.content ?? '')

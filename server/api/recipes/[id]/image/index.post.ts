@@ -3,13 +3,15 @@ import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
 import { BucketStorage, TableEnum } from '~~/shared/types/database-type'
 import {
-  getRecipeImagePath,
+  buildRecipeImagePath,
+  getRecipeImageSizePath,
   RECIPE_IMAGE_MAX_BYTES,
+  resolveRecipeImagePath,
   type TRecipeImageSize,
 } from '~~/shared/utils/recipe-image'
 
-// Cache court : le chemin du fichier ne change pas quand on remplace la photo
-const CACHE_CONTROL = '60'
+// Chaque envoi a un nouveau chemin : le fichier peut être mis en cache longtemps
+const CACHE_CONTROL = '31536000'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
@@ -53,7 +55,7 @@ export default defineEventHandler(async (event) => {
   // Vérification que la recette appartient à l'utilisateur connecté
   const { data: recipe } = await client
     .from(TableEnum.RECIPES)
-    .select('id')
+    .select('id, image_path, has_image')
     .eq('id', recipeId)
     .eq('owner_id', user.id)
     .maybeSingle()
@@ -62,13 +64,15 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Recette introuvable' })
   }
 
+  const path = buildRecipeImagePath(user.id, recipeId, full.type)
+
   for (const [size, file] of files) {
     const { error } = await client.storage
       .from(BucketStorage.RECIPE_IMAGE)
-      .upload(getRecipeImagePath(user.id, recipeId, size), file.data, {
+      .upload(getRecipeImageSizePath(path, size), file.data, {
         contentType: file.type,
         cacheControl: CACHE_CONTROL,
-        upsert: true,
+        upsert: false,
       })
 
     if (error) {
@@ -81,7 +85,7 @@ export default defineEventHandler(async (event) => {
 
   const { error } = await client
     .from(TableEnum.RECIPES)
-    .update({ has_image: true })
+    .update({ image_path: path, has_image: true })
     .eq('id', recipeId)
     .eq('owner_id', user.id)
 
@@ -89,5 +93,21 @@ export default defineEventHandler(async (event) => {
     throw error
   }
 
-  return { status: 'success' }
+  // Suppression de l'ancienne image (sans bloquer si elle n'existe plus)
+  const previousPath = resolveRecipeImagePath(
+    {
+      id: recipe.id,
+      imagePath: recipe.image_path,
+      hasImage: recipe.has_image,
+    },
+    user.id
+  )
+
+  if (previousPath) {
+    await client.storage
+      .from(BucketStorage.RECIPE_IMAGE)
+      .remove([previousPath, getRecipeImageSizePath(previousPath, 'thumb')])
+  }
+
+  return { status: 'success', imagePath: path }
 })

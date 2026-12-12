@@ -41,7 +41,7 @@ export default function (recipeId?: number) {
   const isEdit = recipeId !== undefined
 
   const recipesStore = useRecipesStore()
-  const { getImage, imageUrl, handleResetCacheKey } = useRecipeImage()
+  const { getImage, imageUrl } = useRecipeImage()
 
   const state = reactive<TRecipeForm>({
     name: undefined,
@@ -74,9 +74,7 @@ export default function (recipeId?: number) {
       state.description = recipe.description ?? undefined
       state.content = recipe.content ?? undefined
 
-      if (recipe.hasImage) {
-        await getImage(recipe.id)
-      }
+      await getImage(recipe)
     } catch {
       showError({
         statusCode: 404,
@@ -106,7 +104,6 @@ export default function (recipeId?: number) {
   const invalidateCaches = (id: number) => {
     clearNuxtData(`recipe-${id}`)
     recipesStore.clearCache()
-    handleResetCacheKey(id)
   }
 
   /**
@@ -140,7 +137,7 @@ export default function (recipeId?: number) {
         id = recipe.id
       }
 
-      // L'endpoint image met à jour has_image une fois l'envoi réussi
+      // L'endpoint image met à jour image_path une fois l'envoi réussi
       let imageFailed = false
       try {
         if (image.value) {
