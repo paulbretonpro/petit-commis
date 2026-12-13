@@ -23,7 +23,9 @@ test('ajouter une recette au planning puis générer la liste de courses', async
   await modal.getByText('Midi', { exact: true }).click()
   await modal.getByRole('button', { name: 'Confirmer' }).click()
 
-  await expect(page.getByText('Recette ajoutée au planning')).toBeVisible()
+  await expect(
+    page.getByText('Recette ajoutée au planning', { exact: true })
+  ).toBeVisible()
   await expect(modal).toBeHidden()
 
   // Le repas apparaît dans le planning

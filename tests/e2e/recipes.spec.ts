@@ -20,6 +20,8 @@ test('un formulaire incomplet est refusé', async ({ page }) => {
   await page.goto('/recipes/create')
   await page.getByRole('button', { name: 'Créer la recette' }).click()
 
-  await expect(page.getByText('Formulaire incomplet').first()).toBeVisible()
+  await expect(
+    page.getByText('Formulaire incomplet', { exact: true })
+  ).toBeVisible()
   await expect(page).toHaveURL(/\/recipes\/create$/)
 })

@@ -16,7 +16,9 @@ test.describe('connexion', () => {
     await page.getByRole('button', { name: 'Se connecter' }).click()
 
     await expect(
-      page.getByText('Votre email ou votre mot de passe est incorrect')
+      page.getByText('Votre email ou votre mot de passe est incorrect', {
+        exact: true,
+      })
     ).toBeVisible()
     await expect(page).toHaveURL(/\/login/)
   })
