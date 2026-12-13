@@ -10,7 +10,7 @@ defineEmits(['open-category'])
 </script>
 
 <template>
-  <div class="space-y-4">
+  <section class="space-y-4">
     <h2 class="font-display text-2xl font-semibold">Catégories</h2>
 
     <HomeCategoriesSkeleton v-if="loading" />
@@ -25,9 +25,11 @@ defineEmits(['open-category'])
         variant="subtle"
         size="xl"
         :label="category.name"
-        class="cursor-pointer"
+        as="button"
+        type="button"
+        class="cursor-pointer justify-center transition hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-primary"
         @click="$emit('open-category', category)"
       />
     </div>
-  </div>
+  </section>
 </template>
