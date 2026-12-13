@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { devices, expect, test } from '@playwright/test'
 import {
   adminClient,
   createRecipeWithIngredients,
@@ -19,6 +19,35 @@ test('rechercher une recette par son nom', async ({ page }) => {
 
   await expect(page.getByText(`Gratin ${token}`)).toBeVisible()
   await expect(page.getByText(/^Autre recette/)).toHaveCount(0)
+})
+
+test.describe('sur mobile', () => {
+  // The app picks its mobile layout from the user agent. A device's browser
+  // type cannot change inside a describe group, so it is left out.
+  const { defaultBrowserType: _, ...pixel } = devices['Pixel 7']
+  test.use(pixel)
+
+  test('rechercher une recette depuis la barre de recherche', async ({
+    page,
+  }) => {
+    const token = `Mobile${Date.now()}`
+    const userId = await getUserId(E2E_USER.email)
+    await createRecipeWithIngredients(userId, `Tarte ${token}`)
+    await createRecipeWithIngredients(userId, `Autre recette ${Date.now()}`)
+
+    await page.goto('/recipes')
+    const search = page.getByPlaceholder('Rechercher une recette')
+    await expect(page.getByText(/^Autre recette/).first()).toBeVisible()
+
+    await search.fill(token)
+
+    await expect(page.getByText(`Tarte ${token}`)).toBeVisible()
+    await expect(page.getByText(/^Autre recette/)).toHaveCount(0)
+
+    // Clearing the search shows every recipe again
+    await page.getByRole('button', { name: 'Clear input' }).first().click()
+    await expect(page.getByText(/^Autre recette/).first()).toBeVisible()
+  })
 })
 
 test('modifier une recette', async ({ page }) => {
