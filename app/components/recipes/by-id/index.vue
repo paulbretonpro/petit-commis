@@ -34,6 +34,7 @@ const { data: markdown } = await useAsyncData('markdown', () =>
             :label="isMobile ? undefined : 'Modifier'"
           />
         </NuxtLink>
+        <RecipesByIdDeleteButton :recipe />
       </div>
     </PageHeader>
 
