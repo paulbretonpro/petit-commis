@@ -22,3 +22,6 @@ logs
 .env
 .env.*
 !.env.example
+tests/e2e/.auth
+playwright-report
+test-results

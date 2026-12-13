@@ -136,9 +136,13 @@ select id, created_by, 'owner'
 from created;
 
 -- Backfill: the shared household of the two users who already cook together
+-- (skipped on a fresh database, such as local Supabase or CI, where these
+-- users do not exist)
 with shared as (
   insert into public.households (kind, name, created_by)
-  values ('shared', 'Notre foyer', '3081af19-6b8d-43b5-8b7a-4f40f29f1cbe')
+  select 'shared', 'Notre foyer', u.id
+  from auth.users u
+  where u.id = '3081af19-6b8d-43b5-8b7a-4f40f29f1cbe'
   returning id
 )
 insert into public.household_members (household_id, user_id, role)

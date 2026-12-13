@@ -1,0 +1,33 @@
+# Tests E2E
+
+Playwright tests run against a **local** Supabase started with the Supabase
+CLI (Docker required). They create and delete users and data, so the helpers
+refuse any Supabase URL that is not local: they never touch production.
+
+## Run them locally
+
+```bash
+npx supabase start            # applies supabase/migrations + supabase/seed.sql
+eval "$(npx supabase status -o env --override-name api.url=SUPABASE_URL --override-name auth.anon_key=SUPABASE_KEY --override-name auth.service_role_key=SUPABASE_SERVICE_KEY | grep '^SUPABASE_')"
+export SUPABASE_URL SUPABASE_KEY SUPABASE_SERVICE_KEY
+npm run build
+npx playwright install chromium   # first time only
+npm run test:e2e
+```
+
+`npx supabase db reset` rebuilds the local database from the migrations.
+
+## What is covered
+
+- `login.spec.ts`: redirect to `/login`, wrong password, sign out
+- `recipes.spec.ts`: recipe creation, incomplete form
+- `recipes-manage.spec.ts`: search by name, edit, delete a planned recipe
+- `planning.spec.ts`: add a recipe to the planning, then build a shopping list
+- `planning-edit.spec.ts`: add a note, remove a meal, today's menu on the home page
+- `shopping-list.spec.ts`: tick and remove an ingredient
+- `household-rls.spec.ts`: another account cannot read or plan a personal recipe
+- `household-shared.spec.ts`: household recipes and planning shared between members, only the author deletes
+
+The main test users are created by `global-setup.ts`; tests that change the planning or households create a user of their own (`createTestUser`), and every `e2e-*` user is wiped at the next run; recipes with ingredients are
+inserted with the service role (`support/supabase.ts`) because the form has no
+ingredient picker.
