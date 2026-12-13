@@ -6,7 +6,7 @@ test('créer une recette', async ({ page }) => {
   await page.goto('/recipes/create')
   await page.getByPlaceholder('Ex. Lasagnes de grand-mère').fill(name)
 
-  await page.getByRole('combobox').filter({ hasText: 'Choisir' }).click()
+  await page.getByText('Choisir', { exact: true }).click()
   await page.getByRole('option', { name: 'plat', exact: true }).click()
 
   await page.getByRole('button', { name: 'Créer la recette' }).click()
@@ -20,6 +20,6 @@ test('un formulaire incomplet est refusé', async ({ page }) => {
   await page.goto('/recipes/create')
   await page.getByRole('button', { name: 'Créer la recette' }).click()
 
-  await expect(page.getByText('Formulaire incomplet')).toBeVisible()
+  await expect(page.getByText('Formulaire incomplet').first()).toBeVisible()
   await expect(page).toHaveURL(/\/recipes\/create$/)
 })

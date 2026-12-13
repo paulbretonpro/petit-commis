@@ -1,7 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = Number(process.env.E2E_PORT ?? 3000)
-const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`
+const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`
+
+// `localhost`, not 127.0.0.1: the Supabase auth cookie is `Secure`, and
+// browsers only accept a Secure cookie over plain http on localhost.
 
 /**
  * E2E tests run against a local Supabase (`npx supabase start`), never
@@ -46,6 +49,6 @@ export default defineConfig({
         url: `${baseURL}/login`,
         reuseExistingServer: !process.env.CI,
         timeout: 60_000,
-        env: { PORT: String(PORT), HOST: '127.0.0.1' },
+        env: { PORT: String(PORT) },
       },
 })
