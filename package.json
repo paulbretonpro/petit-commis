@@ -10,7 +10,9 @@
     "lint:fix": "eslint . --ext .js,.ts,.vue --fix",
     "format": "prettier --write .",
     "postinstall": "nuxt prepare",
-    "preview": "nuxt preview"
+    "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@formkit/auto-animate": "^0.8.2",
@@ -41,9 +43,11 @@
   "devDependencies": {
     "@iconify-json/material-symbols": "^1.2.40",
     "@nuxtjs/color-mode": "^3.5.2",
+    "@playwright/test": "^1.66.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.3",
     "prettier": "^3.6.2",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "vue-tsc": "^2.2.12"
   }
 }
