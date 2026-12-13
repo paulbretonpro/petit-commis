@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDebounceFn } from '@vueuse/core'
 import type { IRecipe } from '~~/server/api/recipes/type'
 
 defineProps<{
@@ -9,6 +10,12 @@ defineProps<{
 const { filters, error, hasActiveFilters } = storeToRefs(useRecipesStore())
 const { handleResetFilter } = useRecipesStore()
 const { fetchRecipes } = useSearchRecipes({ paginated: true })
+
+// The search bar sits above the list, outside the filters drawer and its
+// "Appliquer" button: search as the user types, like on desktop
+const fetchRecipesDebounce = useDebounceFn(fetchRecipes, 600)
+
+watch(() => filters.value.search, fetchRecipesDebounce)
 </script>
 
 <template>

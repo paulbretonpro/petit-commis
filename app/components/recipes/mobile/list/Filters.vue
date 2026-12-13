@@ -11,6 +11,12 @@ const nbSelectedFilters = computed(
   () => Object.entries(filters.value).filter(([_, filter]) => !!filter).length
 )
 
+// Resetting outside of "Appliquer" must refresh the list too
+const handleReset = () => {
+  handleResetFilter()
+  fetchRecipes()
+}
+
 const handleApply = () => {
   open.value = false
   fetchRecipes()
@@ -77,7 +83,7 @@ const handleApply = () => {
         variant="outline"
         color="neutral"
         block
-        @click="handleResetFilter"
+        @click="handleReset"
       />
 
       <UButton label="Appliquer" block @click="handleApply" />
