@@ -64,6 +64,8 @@ const handleApply = () => {
           />
         </UFormField>
 
+        <RecipesListSpaceFilter />
+
         <RecipesListMealFilters />
       </div>
     </template>
