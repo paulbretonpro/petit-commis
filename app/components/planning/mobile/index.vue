@@ -45,6 +45,8 @@ const isWeekEmpty = computed(() =>
   visibleWeekDays.value.every(({ lunch, dinner }) => !lunch && !dinner)
 )
 
+const { currentSpace } = useHouseholdSpace()
+
 const {
   data: recipesPlanned,
   pending,
@@ -62,6 +64,7 @@ const {
         date_start: start.toString(),
         date_end: end.toString(),
         with_resources: true,
+        space: currentSpace.value,
       },
     })
   },
@@ -69,7 +72,7 @@ const {
     default: () => [],
     server: false,
     immediate: true,
-    watch: [currentWeekDate],
+    watch: [currentWeekDate, currentSpace],
   }
 )
 

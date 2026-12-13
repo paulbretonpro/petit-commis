@@ -1,27 +1,45 @@
-// server/api/generate-shopping-list.post.ts
-import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
-import { defineEventHandler, readBody } from 'h3'
+import { serverSupabaseClient } from '#supabase/server'
+import z from 'zod'
+import type { Database } from '~~/database.types'
+import { getUser } from '~~/server/functions/check-params'
+import {
+  getRequestedSpace,
+  getSpaceHouseholdId,
+  getUserHouseholds,
+} from '~~/server/functions/household'
+import { HOUSEHOLD_SPACES } from '~~/shared/utils/household-space'
 
+const BodySchema = z.object({
+  dates: z.array(z.string()).min(1),
+  space: z.enum(HOUSEHOLD_SPACES).optional(),
+})
+
+/**
+ * Builds a shopping list from the planning of one space: the list belongs
+ * to that same space.
+ */
 export default defineEventHandler(async (event) => {
-  const client = await serverSupabaseClient(event)
-  const user = await serverSupabaseUser(event)
-
-  if (!user) {
-    return { status: 401, body: { error: 'Unauthorized' } }
-  }
+  const client = await serverSupabaseClient<Database>(event)
+  await getUser(event)
 
   const body = await readBody(event)
-  const { dates } = body
+  const parsed = BodySchema.safeParse(body)
 
-  if (!Array.isArray(dates) || dates.length === 0) {
+  if (!parsed.success) {
     return { status: 400, body: { error: 'Missing dates array' } }
   }
+
+  const households = await getUserHouseholds(client)
+  const householdId = getSpaceHouseholdId(
+    households,
+    getRequestedSpace(event, parsed.data.space)
+  )
 
   const { data, error } = await client.rpc(
     'generate_and_insert_shopping_list',
     {
-      p_user_id: user.id,
-      p_dates: dates,
+      p_household_id: householdId,
+      p_dates: parsed.data.dates,
     }
   )
 

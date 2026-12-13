@@ -1,6 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
+import { getUserHouseholds } from '~~/server/functions/household'
 import { BucketStorage, TableEnum } from '~~/shared/types/database-type'
 import {
   buildRecipeImagePath,
@@ -21,6 +22,7 @@ export default defineEventHandler(async (event) => {
 
   // Récupération de l'utilisateur connecté
   const user = await getUser(event)
+  const households = await getUserHouseholds(client)
 
   const form = await readMultipartFormData(event)
   const files = new Map(
@@ -52,12 +54,12 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  // Vérification que la recette appartient à l'utilisateur connecté
+  // Vérification que la recette appartient à un espace de l'utilisateur
   const { data: recipe } = await client
     .from(TableEnum.RECIPES)
-    .select('id, image_path, has_image')
+    .select('id, owner_id, image_path, has_image')
     .eq('id', recipeId)
-    .eq('owner_id', user.id)
+    .in('household_id', households.ids)
     .maybeSingle()
 
   if (!recipe) {
@@ -87,7 +89,7 @@ export default defineEventHandler(async (event) => {
     .from(TableEnum.RECIPES)
     .update({ image_path: path, has_image: true })
     .eq('id', recipeId)
-    .eq('owner_id', user.id)
+    .in('household_id', households.ids)
 
   if (error) {
     throw error
@@ -100,7 +102,7 @@ export default defineEventHandler(async (event) => {
       imagePath: recipe.image_path,
       hasImage: recipe.has_image,
     },
-    user.id
+    recipe.owner_id ?? user.id
   )
 
   if (previousPath) {

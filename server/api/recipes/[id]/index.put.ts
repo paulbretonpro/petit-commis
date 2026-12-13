@@ -1,6 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
+import { getUserHouseholds } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 import { RecipeFormEditSchema } from '~~/app/utils/types/recipes'
 
@@ -11,11 +12,12 @@ export default defineEventHandler(async (event) => {
   const recipeId = getRequiredUrlParams(event)
 
   // Récupération de l'utilisateur connecté
-  const user = await getUser(event)
+  await getUser(event)
+  const households = await getUserHouseholds(client)
 
   const body = await readValidatedBody(event, RecipeFormEditSchema.parse)
 
-  // Mise à jour uniquement si la recette appartient à l'utilisateur connecté
+  // Mise à jour uniquement si la recette appartient à un espace de l'utilisateur
   const { error } = await client
     .from(TableEnum.RECIPES)
     .update({
@@ -27,7 +29,7 @@ export default defineEventHandler(async (event) => {
       ...(body.content !== undefined ? { content: body.content } : {}),
     })
     .eq('id', recipeId)
-    .eq('owner_id', user.id)
+    .in('household_id', households.ids)
 
   if (error) {
     throw error

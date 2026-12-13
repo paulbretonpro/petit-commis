@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const toast = useToast()
+const { currentSpace } = useHouseholdSpace()
 const { isMobile } = useDevice()
 const { isEditMode, nbSelectedDays, selectedDay } = storeToRefs(
   useShoppingListStore()
@@ -36,6 +37,7 @@ const handleSubmit = async () => {
       method: 'POST',
       body: {
         dates: selectedDay.value.map((day) => day.toString()),
+        space: currentSpace.value,
       },
     })
 
@@ -63,7 +65,8 @@ const handleSubmit = async () => {
 <template>
   <div class="space-y-4">
     <PageHeader title="Planning">
-      <div class="flex gap-4 justify-end">
+      <div class="flex gap-4 justify-end items-center">
+        <HouseholdSpaceSwitch />
         <UButton
           v-if="!isEditMode"
           variant="soft"

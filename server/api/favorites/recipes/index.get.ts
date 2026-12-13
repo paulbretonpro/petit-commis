@@ -5,7 +5,7 @@ import { getUser } from '~~/server/functions/check-params'
 
 interface IFavoriteRecipe {
   id: number
-  category_id: string
+  category_id: number
   category_name: string
   nb_persons: number
   recipe_name: string
@@ -13,11 +13,10 @@ interface IFavoriteRecipe {
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
-  const user = await getUser(event)
+  await getUser(event)
 
-  const query = client.rpc('get_favorite_recipes', {
-    user_uuid: user.id,
-  })
+  // Recipes planned in the user's spaces (RLS filters the planning)
+  const query = client.rpc('get_favorite_recipes')
 
   const { data, error } = await query
 

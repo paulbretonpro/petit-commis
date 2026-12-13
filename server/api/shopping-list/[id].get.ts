@@ -2,11 +2,13 @@ import { serverSupabaseClient } from '#supabase/server'
 import useChangeCaseObject from '~/composables/useChangeCaseObject'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
+import { getUserHouseholds } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
-  const user = await getUser(event)
+  await getUser(event)
+  const households = await getUserHouseholds(client)
 
   const shoppingId = getRequiredUrlParams(event)
 
@@ -14,7 +16,7 @@ export default defineEventHandler(async (event) => {
     .from(TableEnum.SHOPPING_LIST)
     .select('id, created_at')
     .eq('id', shoppingId)
-    .eq('user_id', user.id)
+    .in('household_id', households.ids)
     .single()
 
   if (!shoppingList) {
