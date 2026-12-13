@@ -80,13 +80,14 @@ const handleApply = () => {
       <UButton
         label="Réinitialiser"
         :loading
+        size="xl"
         variant="outline"
         color="neutral"
         block
         @click="handleReset"
       />
 
-      <UButton label="Appliquer" block @click="handleApply" />
+      <UButton label="Appliquer" size="xl" block @click="handleApply" />
     </template>
   </UDrawer>
 </template>

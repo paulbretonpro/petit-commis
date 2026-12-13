@@ -24,7 +24,11 @@ const { categories } = useCategories()
 
     <div class="space-y-4">
       <UFormField label="Nom" help="3 caractères minimum">
-        <UInput v-model="filters.search" placeholder="Ex : Sushis">
+        <UInput
+          v-model="filters.search"
+          placeholder="Ex : Sushis"
+          class="w-full"
+        >
           <template #trailing>
             <UButton
               color="neutral"
