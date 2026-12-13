@@ -1,32 +1,24 @@
 <script setup lang="ts">
 import type { TRecipeWithIngredientSteps } from '~~/server/api/recipes/type'
 
-const props = defineProps<{
-  recipe: TRecipeWithIngredientSteps
-}>()
+const props = withDefaults(
+  defineProps<{
+    recipe: TRecipeWithIngredientSteps
+    /** Opened from elsewhere (mobile action bar menu) with v-model:open */
+    withoutTrigger?: boolean
+  }>(),
+  { withoutTrigger: false }
+)
+
+const open = defineModel<boolean>('open', { default: false })
 
 const toast = useToast()
-const user = useSupabaseUser()
 const { isMobile } = useDevice()
-const { households, loadHouseholds } = useHouseholdSpace()
 const { clearCache } = useRecipesStore()
+const { isShared, canDelete } = useRecipeSpaceActions(() => props.recipe)
 
-onMounted(loadHouseholds)
-
-const open = ref(false)
 const loading = ref(false)
 const upcoming = ref<number | null>(null)
-
-const isShared = computed(
-  () =>
-    !!households.value?.shared &&
-    props.recipe.householdId === households.value.shared.id
-)
-
-// Same rule as the API: in the household, only the author can delete
-const canDelete = computed(
-  () => !isShared.value || props.recipe.ownerId === user.value?.id
-)
 
 // Upcoming meals that use the recipe, to warn before deleting
 watch(open, async (isOpen) => {
@@ -80,13 +72,15 @@ const handleDelete = async () => {
     title="Supprimer la recette ?"
     :dismissible="!loading"
   >
-    <UButton
-      icon="material-symbols:delete-outline-rounded"
-      :label="isMobile ? undefined : 'Supprimer'"
-      color="error"
-      variant="soft"
-      aria-label="Supprimer la recette"
-    />
+    <template v-if="!withoutTrigger" #default>
+      <UButton
+        icon="material-symbols:delete-outline-rounded"
+        :label="isMobile ? undefined : 'Supprimer'"
+        color="error"
+        variant="soft"
+        aria-label="Supprimer la recette"
+      />
+    </template>
 
     <template #body>
       <div class="flex flex-col gap-4">
