@@ -10,8 +10,8 @@ const emit = defineEmits(['open-recipe'])
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex justify-between">
+  <section class="space-y-4">
+    <div class="flex items-center justify-between">
       <h2 class="font-display text-2xl font-semibold">Recettes favorites</h2>
       <NuxtLink to="/recipes">
         <UButton
@@ -40,12 +40,19 @@ const emit = defineEmits(['open-recipe'])
     </div>
 
     <template v-else>
-      <div
+      <SharedEmptyState
         v-if="recipes.length === 0"
-        class="text-sm font-medium text-gray-500"
+        icon="material-symbols:favorite-outline-rounded"
+        title="Pas encore de favoris"
+        description="Vos recettes préférées apparaîtront ici."
+        class="rounded-xl ring ring-default"
       >
-        Aucune recette favorite
-      </div>
+        <UButton
+          to="/recipes"
+          label="Parcourir les recettes"
+          variant="soft"
+        />
+      </SharedEmptyState>
 
       <UCarousel
         v-else
@@ -65,5 +72,5 @@ const emit = defineEmits(['open-recipe'])
         </NuxtLink>
       </UCarousel>
     </template>
-  </div>
+  </section>
 </template>
