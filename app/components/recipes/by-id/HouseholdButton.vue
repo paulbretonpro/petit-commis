@@ -1,64 +1,17 @@
 <script setup lang="ts">
 import type { TRecipeWithIngredientSteps } from '~~/server/api/recipes/type'
 
-const props = defineProps<{
-  recipe: TRecipeWithIngredientSteps
-}>()
-
-const toast = useToast()
-const user = useSupabaseUser()
-const { households, loadHouseholds } = useHouseholdSpace()
-const { clearCache } = useRecipesStore()
-
-onMounted(loadHouseholds)
-
-const loading = ref(false)
-
-const isShared = computed(
-  () =>
-    !!households.value?.shared &&
-    props.recipe.householdId === households.value.shared.id
+const props = withDefaults(
+  defineProps<{
+    recipe: TRecipeWithIngredientSteps
+    /** Only the "Privée" badge: the action lives in the mobile action bar */
+    withoutButton?: boolean
+  }>(),
+  { withoutButton: false }
 )
 
-// Only the author can take a recipe back from the household
-const canMove = computed(
-  () =>
-    !!households.value?.shared &&
-    (!isShared.value || props.recipe.ownerId === user.value?.id)
-)
-
-const handleMove = async () => {
-  loading.value = true
-  const space = isShared.value ? 'personal' : 'shared'
-
-  try {
-    await $fetch(`/api/recipes/${props.recipe.id}/household`, {
-      method: 'PUT',
-      body: { space },
-    })
-
-    clearCache()
-    await refreshNuxtData(`recipe-${props.recipe.id}`)
-
-    toast.add({
-      title: 'Succès',
-      description:
-        space === 'shared'
-          ? 'La recette est maintenant dans le foyer'
-          : 'La recette est de nouveau privée',
-      color: 'success',
-    })
-  } catch (e) {
-    const message = (e as { statusMessage?: string })?.statusMessage
-    toast.add({
-      title: 'Recette non déplacée',
-      description: message ?? 'Réessayez dans un instant.',
-      color: 'error',
-    })
-  } finally {
-    loading.value = false
-  }
-}
+const { households, isShared, canMove, moving, handleMove } =
+  useRecipeSpaceActions(() => props.recipe)
 </script>
 
 <template>
@@ -70,7 +23,7 @@ const handleMove = async () => {
     variant="subtle"
   />
   <UButton
-    v-if="canMove"
+    v-if="canMove && !withoutButton"
     :label="isShared ? 'Retirer du foyer' : 'Ajouter au foyer'"
     :icon="
       isShared
@@ -80,7 +33,7 @@ const handleMove = async () => {
     variant="soft"
     color="neutral"
     size="sm"
-    :loading="loading"
+    :loading="moving"
     @click="handleMove"
   />
 </template>

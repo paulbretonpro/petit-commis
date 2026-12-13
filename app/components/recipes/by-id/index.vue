@@ -21,7 +21,8 @@ const { data: markdown } = await useAsyncData('markdown', () =>
 
 <template>
   <div class="flex flex-col gap-6">
-    <PageHeader :title="recipe.name">
+    <PageHeader v-if="isMobile" :title="recipe.name" wrap-title />
+    <PageHeader v-else :title="recipe.name">
       <div class="flex gap-4">
         <ButtonAddToPlanning
           without-label
@@ -29,10 +30,7 @@ const { data: markdown } = await useAsyncData('markdown', () =>
           :recipe-household-id="recipe.householdId"
         />
         <NuxtLink :to="`/recipes/${recipe.id}/edit`">
-          <UButton
-            icon="material-symbols:ink-pen"
-            :label="isMobile ? undefined : 'Modifier'"
-          />
+          <UButton icon="material-symbols:ink-pen" label="Modifier" />
         </NuxtLink>
         <RecipesByIdDeleteButton :recipe />
       </div>
@@ -47,7 +45,7 @@ const { data: markdown } = await useAsyncData('markdown', () =>
         :icon="mealTag.icon"
         color="secondary"
       />
-      <RecipesByIdHouseholdButton :recipe />
+      <RecipesByIdHouseholdButton :recipe :without-button="isMobile" />
     </div>
 
     <div class="flex flex-col sm:grid sm:grid-cols-2 gap-6 items-start">
@@ -76,5 +74,11 @@ const { data: markdown } = await useAsyncData('markdown', () =>
         :data="markdown.data"
       />
     </div>
+
+    <!-- Room for the fixed action bar so it never hides the end of the recipe -->
+    <template v-if="isMobile">
+      <div class="h-12" aria-hidden="true" />
+      <RecipesByIdMobileActionBar :recipe />
+    </template>
   </div>
 </template>

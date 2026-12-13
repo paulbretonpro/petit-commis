@@ -17,10 +17,14 @@ const props = withDefaults(
     /** Space of the recipe: personal recipes only go to the personal planning */
     recipeHouseholdId?: string
     withoutLabel?: boolean
+    variant?: 'subtle' | 'solid'
+    size?: 'md' | 'lg'
   }>(),
   {
     recipeHouseholdId: undefined,
     withoutLabel: false,
+    variant: 'subtle',
+    size: 'md',
   }
 )
 
@@ -152,7 +156,8 @@ watch(
     <ClientOnly>
       <UButton
         :label="withoutLabel ? undefined : 'Ajouter au menu'"
-        variant="subtle"
+        :variant
+        :size
         icon="material-symbols:calendar-add-on-outline-rounded"
         block
         @click.prevent="handleOpen"

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Mirrors RecipesById: page header (back button, title, planning and edit
 // buttons), category + servings badges, then the image next to the
-// markdown content (ingredients list, then steps).
+// markdown content (ingredients list, then steps). On mobile the buttons
+// sit in a bar fixed to the bottom of the screen.
 const { isMobile } = useDevice()
 
 const ingredients = ['w-2/5', 'w-1/2', 'w-1/3', 'w-3/5', 'w-2/5']
@@ -15,14 +16,12 @@ const steps = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-3/4', 'w-2/3']
     <!-- PageHeader -->
     <div class="flex gap-2 items-center animate-pulse">
       <div class="size-11 rounded-md bg-primary/10" />
-      <div class="h-6 w-48 sm:w-64 rounded bg-accented" />
+      <div class="h-6 w-56 sm:w-64 rounded bg-accented" />
 
-      <div class="ml-auto flex gap-4">
+      <div v-if="!isMobile" class="ml-auto flex gap-4">
         <div class="size-8 rounded-md bg-primary/15" />
-        <div
-          class="h-8 rounded-md bg-primary/40"
-          :class="isMobile ? 'w-8' : 'w-28'"
-        />
+        <div class="h-8 w-28 rounded-md bg-primary/40" />
+        <div class="h-8 w-28 rounded-md bg-error/10" />
       </div>
     </div>
 
@@ -61,5 +60,17 @@ const steps = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-3/4', 'w-2/3']
         </div>
       </div>
     </div>
+
+    <!-- Mobile action bar -->
+    <template v-if="isMobile">
+      <div class="h-12" />
+      <div
+        class="fixed bottom-0 inset-x-0 z-40 flex gap-3 border-t border-default bg-default px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] animate-pulse"
+      >
+        <div class="h-10 flex-1 rounded-md bg-primary/40" />
+        <div class="size-10 rounded-md bg-primary/15" />
+        <div class="size-10 rounded-md bg-elevated" />
+      </div>
+    </template>
   </div>
 </template>
