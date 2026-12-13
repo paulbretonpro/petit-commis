@@ -51,10 +51,15 @@ const handleError = (event: FormErrorEvent) => {
 </script>
 
 <template>
+  <!--
+    'change' est nécessaire pour USelectMenu : à la sélection, le menu se ferme
+    (blur) avant que la valeur ne soit mise à jour. Sans 'change', l'erreur
+    « Choisis une catégorie » restait affichée alors que le champ est rempli.
+  -->
   <UForm
     :schema="RecipeFormSchema"
     :state="state"
-    :validate-on="['blur']"
+    :validate-on="['blur', 'change']"
     class="flex flex-col gap-6 pb-20 md:pb-0"
     @submit="handleSubmit"
     @error="handleError"
