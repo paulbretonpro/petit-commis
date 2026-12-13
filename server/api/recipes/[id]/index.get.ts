@@ -11,9 +11,11 @@ export default defineEventHandler(async (event) => {
   // Récupération de l'id de la recette dans l'url
   const recipeId = getRequiredUrlParams(event)
 
-  // Récupération de l'utilisateur connecté
-  await getUser(event)
-  const households = await getUserHouseholds(client)
+  // Utilisateur connecté et espaces récupérés en parallèle
+  const [, households] = await Promise.all([
+    getUser(event),
+    getUserHouseholds(client),
+  ])
 
   // Vérification que la recette appartient à un espace de l'utilisateur
   const { data: recipe, error } = await client
