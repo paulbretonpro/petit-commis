@@ -19,11 +19,15 @@ npm run test:e2e
 
 ## What is covered
 
-- `login.spec.ts`: redirect to `/login`, wrong password
+- `login.spec.ts`: redirect to `/login`, wrong password, sign out
 - `recipes.spec.ts`: recipe creation, incomplete form
+- `recipes-manage.spec.ts`: search by name, edit, delete a planned recipe
 - `planning.spec.ts`: add a recipe to the planning, then build a shopping list
+- `planning-edit.spec.ts`: add a note, remove a meal, today's menu on the home page
+- `shopping-list.spec.ts`: tick and remove an ingredient
 - `household-rls.spec.ts`: another account cannot read or plan a personal recipe
+- `household-shared.spec.ts`: household recipes and planning shared between members, only the author deletes
 
-The test users are created by `global-setup.ts`; recipes with ingredients are
+The main test users are created by `global-setup.ts`; tests that change the planning or households create a user of their own (`createTestUser`), and every `e2e-*` user is wiped at the next run; recipes with ingredients are
 inserted with the service role (`support/supabase.ts`) because the form has no
 ingredient picker.

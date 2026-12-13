@@ -91,10 +91,12 @@ export const todayIso = () =>
  */
 export const createRecipeWithIngredients = async (
   userId: string,
-  name: string
+  name: string,
+  /** Household of the recipe, the user's personal one by default */
+  household?: string
 ) => {
   const admin = adminClient()
-  const householdId = await getPersonalHouseholdId(userId)
+  const householdId = household ?? (await getPersonalHouseholdId(userId))
 
   const { data: recipe, error } = await admin
     .from('recipes')
@@ -126,4 +128,78 @@ export const createRecipeWithIngredients = async (
   if (linkError) throw linkError
 
   return { id: recipe.id, householdId }
+}
+
+/** Every test user email starts with this, so the global setup can wipe them */
+export const E2E_EMAIL_PREFIX = 'e2e-'
+
+/**
+ * A fresh confirmed user, for tests that need data of their own (planning
+ * days, households) without clashing with other tests.
+ */
+export const createTestUser = async (label: string) => {
+  const credentials = {
+    email: `${E2E_EMAIL_PREFIX}${label}-${Date.now()}@petit-commis.test`,
+    password: 'e2e-password-789',
+  }
+  const { data, error } = await adminClient().auth.admin.createUser({
+    ...credentials,
+    email_confirm: true,
+  })
+  if (error) throw error
+  return { ...credentials, id: data.user.id }
+}
+
+/** Date in YYYY-MM-DD, `offset` days from today (Europe/Paris) */
+export const isoDate = (offset = 0) => {
+  const date = new Date(`${todayIso()}T12:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + offset)
+  return date.toISOString().slice(0, 10)
+}
+
+/** A planned meal (recipe and/or note), written directly in the database */
+export const planMeal = async (meal: {
+  userId: string
+  householdId: string
+  date: string
+  type: 0 | 1
+  recipeId?: number
+  note?: string
+}) => {
+  const { data, error } = await adminClient()
+    .from('planning')
+    .insert({
+      user_id: meal.userId,
+      household_id: meal.householdId,
+      date: meal.date,
+      type: meal.type,
+      recipe_id: meal.recipeId ?? null,
+      note: meal.note ?? null,
+    })
+    .select('id')
+    .single()
+  if (error) throw error
+  return data.id
+}
+
+/** A shared household ("foyer") with the given members */
+export const createSharedHousehold = async (memberIds: string[]) => {
+  const admin = adminClient()
+  const { data, error } = await admin
+    .from('households')
+    .insert({ kind: 'shared', name: 'Foyer E2E', created_by: memberIds[0] })
+    .select('id')
+    .single()
+  if (error) throw error
+
+  const { error: membersError } = await admin.from('household_members').insert(
+    memberIds.map((userId) => ({
+      household_id: data.id,
+      user_id: userId,
+      role: 'owner' as const,
+    }))
+  )
+  if (membersError) throw membersError
+
+  return data.id
 }

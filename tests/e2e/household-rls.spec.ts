@@ -6,6 +6,7 @@ import {
   getUserId,
   userClient,
 } from './support/supabase'
+import { loginAs } from './support/auth'
 
 // Strict RLS: an account never sees the data of a household it is not in
 test('une recette personnelle reste invisible pour un autre compte', async ({
@@ -39,12 +40,7 @@ test('une recette personnelle reste invisible pour un autre compte', async ({
   expect(error).not.toBeNull()
 
   // Côté app : la fiche n'affiche pas la recette de l'autre compte
-  await page.context().clearCookies()
-  await page.goto('/login')
-  await page.getByLabel('Email').fill(E2E_OTHER_USER.email)
-  await page.getByLabel('Password').fill(E2E_OTHER_USER.password)
-  await page.getByRole('button', { name: 'Se connecter' }).click()
-  await expect(page).toHaveURL(/\/home$/)
+  await loginAs(page, E2E_OTHER_USER)
 
   const apiResponse = page.waitForResponse((response) =>
     response.url().includes(`/api/recipes/${recipe.id}`)

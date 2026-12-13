@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { E2E_USER } from './support/supabase'
+import { loginAs } from './support/auth'
+import { createTestUser, E2E_USER } from './support/supabase'
 
 test.describe('connexion', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
@@ -20,6 +21,20 @@ test.describe('connexion', () => {
         exact: true,
       })
     ).toBeVisible()
+    await expect(page).toHaveURL(/\/login/)
+  })
+
+  test('se déconnecter depuis le profil', async ({ page }) => {
+    // A user of its own: signing out revokes the session
+    const user = await createTestUser('logout')
+    await loginAs(page, user)
+
+    await page.goto('/profile')
+    await expect(page.getByText(user.email)).toBeVisible()
+    await page.getByRole('button', { name: 'Se déconnecter' }).click()
+
+    await expect(page).toHaveURL(/\/login/)
+    await page.goto('/planning')
     await expect(page).toHaveURL(/\/login/)
   })
 })
