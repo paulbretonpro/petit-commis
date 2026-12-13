@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import type { ICategory } from '~~/server/api/categories/type'
-
 // Number of search results shown before sending the user to the recipe list
 const SEARCH_PREVIEW_SIZE = 8
 
 const { filters } = storeToRefs(useRecipesStore())
 
-const { categories, loading: loadingCategories } = useCategories()
 const { favoriteRecipes, loading: loadingRecipes } = useFavoriteRecipes()
 const { fetchDebounceRecipes, recipes, loading } = useSearchRecipes()
 
@@ -28,14 +25,6 @@ const handleFetchRecipes = async (search: string) => {
   filters.value.search = search
 
   fetchDebounceRecipes()
-}
-
-// Open the recipe list filtered on the category
-const handleOpenCategory = async (category: ICategory) => {
-  filters.value.search = undefined
-  filters.value.categoryId = category.id
-
-  await navigateTo('/recipes')
 }
 </script>
 
@@ -127,11 +116,6 @@ const handleOpenCategory = async (category: ICategory) => {
       <HomeSectionRecipes
         :recipes="favoriteRecipes"
         :loading="loadingRecipes"
-      />
-      <HomeSectionCatogries
-        :categories
-        :loading="loadingCategories"
-        @open-category="handleOpenCategory"
       />
     </template>
   </div>
