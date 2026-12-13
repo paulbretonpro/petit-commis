@@ -46,6 +46,11 @@ test('une recette personnelle reste invisible pour un autre compte', async ({
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await expect(page).toHaveURL(/\/home$/)
 
+  const apiResponse = page.waitForResponse((response) =>
+    response.url().includes(`/api/recipes/${recipe.id}`)
+  )
   await page.goto(`/recipes/${recipe.id}`)
-  await expect(page.getByRole('heading', { name })).toHaveCount(0)
+  expect((await apiResponse).ok()).toBe(false)
+  await expect(page.getByText(name)).toHaveCount(0)
+  await expect(page).not.toHaveURL(/\/login/)
 })

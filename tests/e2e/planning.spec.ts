@@ -14,9 +14,10 @@ test('ajouter une recette au planning puis générer la liste de courses', async
 
   // Ajout au planning depuis la fiche recette (aujourd'hui, midi)
   await page.goto(`/recipes/${recipe.id}`)
-  await expect(page.getByRole('heading', { name })).toBeVisible()
+  await expect(page.getByText(name, { exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Ajouter au menu' }).click()
+  // Bouton icône sans libellé, juste après le bouton retour
+  await page.getByRole('main').getByRole('button').nth(1).click()
   const modal = page.getByRole('dialog', { name: 'Ajouter au planning' })
   await expect(modal).toBeVisible()
   await modal.getByText('Midi', { exact: true }).click()

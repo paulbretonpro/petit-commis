@@ -12,7 +12,7 @@ test('créer une recette', async ({ page }) => {
   await page.getByRole('button', { name: 'Créer la recette' }).click()
 
   await expect(page).toHaveURL(/\/recipes\/\d+$/)
-  await expect(page.getByRole('heading', { name })).toBeVisible()
+  await expect(page.getByText(name, { exact: true })).toBeVisible()
   await expect(page.getByText('plat', { exact: true })).toBeVisible()
 })
 
