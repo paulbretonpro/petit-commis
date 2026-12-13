@@ -25,7 +25,7 @@ const emit = defineEmits(['open-recipe'])
     <!-- Same track as the UCarousel below: -ms-4 container, ps-4 items -->
     <div
       v-if="loading"
-      class="flex -ms-4 gap-6 overflow-hidden"
+      class="flex -ms-4 pt-1 pb-2 overflow-hidden"
       aria-busy="true"
       aria-live="polite"
     >
@@ -60,7 +60,9 @@ const emit = defineEmits(['open-recipe'])
         :items="recipes"
         :ui="{
           item: 'basis-1/2 sm:basis-1/3 md:basis-1/4',
-          container: 'gap-6',
+          // Room for the card ring, shadow and hover lift, which the
+          // carousel viewport would otherwise clip
+          container: 'pt-1 pb-2',
         }"
       >
         <NuxtLink :custom="item.id === 0" :to="`/recipes/${item.id}`">
