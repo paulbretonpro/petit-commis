@@ -2,6 +2,7 @@ import { serverSupabaseClient } from '#supabase/server'
 import z from 'zod'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
+import { getUserHouseholds } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 
 const BodySchema = z.object({
@@ -15,18 +16,19 @@ export default defineEventHandler(async (event) => {
   const planningId = getRequiredUrlParams(event)
 
   // Récupération de l'utilisateur connecté
-  const user = await getUser(event)
+  await getUser(event)
+  const households = await getUserHouseholds(client)
 
   const body = await readValidatedBody(event, BodySchema.parse)
 
-  // Vérification si la recette dans le planning appartient à l'utilisateur connecté
+  // Uniquement dans un espace de l'utilisateur
   const { error } = await client
     .from(TableEnum.PLANNING)
     .update({
       note: body.note,
     })
     .eq('id', planningId)
-    .eq('user_id', user.id)
+    .in('household_id', households.ids)
 
   if (error) {
     throw error

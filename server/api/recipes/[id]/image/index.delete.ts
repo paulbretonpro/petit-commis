@@ -1,6 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
+import { getUserHouseholds } from '~~/server/functions/household'
 import { BucketStorage, TableEnum } from '~~/shared/types/database-type'
 import {
   getRecipeImageSizePath,
@@ -15,12 +16,13 @@ export default defineEventHandler(async (event) => {
 
   // Récupération de l'utilisateur connecté
   const user = await getUser(event)
+  const households = await getUserHouseholds(client)
 
   const { data: recipe } = await client
     .from(TableEnum.RECIPES)
-    .select('id, image_path, has_image')
+    .select('id, owner_id, image_path, has_image')
     .eq('id', recipeId)
-    .eq('owner_id', user.id)
+    .in('household_id', households.ids)
     .maybeSingle()
 
   if (!recipe) {
@@ -29,7 +31,7 @@ export default defineEventHandler(async (event) => {
 
   const path = resolveRecipeImagePath(
     { id: recipe.id, imagePath: recipe.image_path, hasImage: recipe.has_image },
-    user.id
+    recipe.owner_id ?? user.id
   )
 
   if (path) {
@@ -42,7 +44,7 @@ export default defineEventHandler(async (event) => {
     .from(TableEnum.RECIPES)
     .update({ image_path: null, has_image: false })
     .eq('id', recipeId)
-    .eq('owner_id', user.id)
+    .in('household_id', households.ids)
 
   if (error) {
     throw error

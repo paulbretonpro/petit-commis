@@ -19,6 +19,7 @@ if (props.recipe.id) {
       id: props.recipe.id,
       imagePath: props.recipe.imagePath,
       hasImage: props.recipe.hasImage ?? false,
+      ownerId: props.recipe.ownerId,
     },
     'thumb'
   )
@@ -76,6 +77,7 @@ if (props.recipe.id) {
           <LazyButtonAddToPlanning
             v-if="user && recipe.id"
             :recipe-id="recipe.id"
+            :recipe-household-id="recipe.householdId"
             without-label
             class="w-fit"
           />

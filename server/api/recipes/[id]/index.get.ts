@@ -2,6 +2,7 @@ import { serverSupabaseClient } from '#supabase/server'
 import useChangeCaseObject from '~/composables/useChangeCaseObject'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
+import { getUserHouseholds } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 
 export default defineEventHandler(async (event) => {
@@ -11,9 +12,10 @@ export default defineEventHandler(async (event) => {
   const recipeId = getRequiredUrlParams(event)
 
   // Récupération de l'utilisateur connecté
-  const user = await getUser(event)
+  await getUser(event)
+  const households = await getUserHouseholds(client)
 
-  // Vérification si la recette appartient à l'utilisateur connecté
+  // Vérification que la recette appartient à un espace de l'utilisateur
   const { data: recipe, error } = await client
     .from(TableEnum.RECIPES)
     .select(
@@ -29,7 +31,7 @@ export default defineEventHandler(async (event) => {
       steps:steps_recipes(id, step)
     `
     )
-    .eq('owner_id', user.id)
+    .in('household_id', households.ids)
     .eq('id', recipeId)
     .single()
 

@@ -2,6 +2,7 @@
 import type { IPlanning } from '~~/server/api/planning/type'
 
 const day = today()
+const { currentSpace } = useHouseholdSpace()
 
 const { data: planning, pending } = useFetch<IPlanning[]>('/api/planning', {
   key: 'home-today-planning',
@@ -9,6 +10,7 @@ const { data: planning, pending } = useFetch<IPlanning[]>('/api/planning', {
     date_start: day.toString(),
     date_end: day.toString(),
     with_resources: true,
+    space: currentSpace,
   },
   default: () => [],
   server: false,
@@ -18,7 +20,11 @@ const { data: planning, pending } = useFetch<IPlanning[]>('/api/planning', {
 const meals = computed(() =>
   [
     { type: 0, label: 'Midi', icon: 'material-symbols:sunny-outline-rounded' },
-    { type: 1, label: 'Soir', icon: 'material-symbols:dark-mode-outline-rounded' },
+    {
+      type: 1,
+      label: 'Soir',
+      icon: 'material-symbols:dark-mode-outline-rounded',
+    },
   ].map((meal) => ({
     ...meal,
     planning: planning.value.find((item) => item.type === meal.type),

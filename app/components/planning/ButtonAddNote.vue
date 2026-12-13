@@ -13,6 +13,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
+const { currentSpace } = useHouseholdSpace()
 
 const newNote = ref<string | undefined>(props.planning?.note)
 const loading = ref(false)
@@ -25,6 +26,7 @@ const handleAddNote = async (close: () => void) => {
         method: 'PUT',
         body: {
           note: newNote.value,
+          space: currentSpace.value,
         },
       })
     } else {

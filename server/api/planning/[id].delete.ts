@@ -1,6 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
+import { getUserHouseholds } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 
 export default defineEventHandler(async (event) => {
@@ -10,14 +11,15 @@ export default defineEventHandler(async (event) => {
   const planningId = getRequiredUrlParams(event)
 
   // Récupération de l'utilisateur connecté
-  const user = await getUser(event)
+  await getUser(event)
+  const households = await getUserHouseholds(client)
 
-  // Vérification si la recette dans le planning appartient à l'utilisateur connecté
+  // Uniquement dans un espace de l'utilisateur
   const { error } = await client
     .from(TableEnum.PLANNING)
     .delete()
     .eq('id', planningId)
-    .eq('user_id', user.id)
+    .in('household_id', households.ids)
 
   if (error) {
     throw error

@@ -12,6 +12,10 @@ export interface IRecipe {
   hasImage: boolean
   imagePath?: string | null
   mealType?: TRecipeMealTag | null
+  /** Author of the recipe */
+  ownerId?: string | null
+  /** Space the recipe belongs to (personal or household) */
+  householdId?: string
 
   category?: ICategory
 }

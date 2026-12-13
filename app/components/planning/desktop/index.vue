@@ -86,6 +86,8 @@ const isMonthEmpty = computed(() =>
   )
 )
 
+const { currentSpace } = useHouseholdSpace()
+
 const fetchPlannedDays = async () => {
   loading.value = true
   error.value = false
@@ -98,6 +100,7 @@ const fetchPlannedDays = async () => {
         date_end:
           visibleDays.value[visibleDays.value.length - 1]?.day.toString(),
         with_resources: true,
+        space: currentSpace.value,
       },
     })
   } catch {
@@ -126,6 +129,8 @@ const setRecipeDay = (day: CalendarDate) => {
 }
 
 onMounted(fetchPlannedDays)
+
+watch(currentSpace, fetchPlannedDays)
 </script>
 
 <template>

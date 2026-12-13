@@ -3,6 +3,7 @@ import {
   RECIPE_MEAL_TYPES,
   type TRecipeMealTag,
 } from '~~/shared/utils/recipe-meal-type'
+import { HOUSEHOLD_SPACES } from '~~/shared/utils/household-space'
 
 export const RECIPE_DEFAULT_NB_PERSONS = 2
 
@@ -13,6 +14,8 @@ const MealTypeSchema = z.enum(RECIPE_MEAL_TYPES).nullable().optional()
  */
 export const RecipeFormCreateSchema = z.object({
   category: z.number(),
+  // Space of the new recipe, the household by default
+  space: z.enum(HOUSEHOLD_SPACES).optional(),
   content: z.string().optional(),
   hasImage: z.boolean().default(false).optional(),
   mealType: MealTypeSchema,

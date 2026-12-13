@@ -23,7 +23,11 @@ const { data: markdown } = await useAsyncData('markdown', () =>
   <div class="flex flex-col gap-6">
     <PageHeader :title="recipe.name">
       <div class="flex gap-4">
-        <ButtonAddToPlanning without-label :recipe-id="recipe.id" />
+        <ButtonAddToPlanning
+          without-label
+          :recipe-id="recipe.id"
+          :recipe-household-id="recipe.householdId"
+        />
         <NuxtLink :to="`/recipes/${recipe.id}/edit`">
           <UButton
             icon="material-symbols:ink-pen"
@@ -33,7 +37,7 @@ const { data: markdown } = await useAsyncData('markdown', () =>
       </div>
     </PageHeader>
 
-    <div class="flex gap-4">
+    <div class="flex flex-wrap items-center gap-4">
       <UBadge :label="recipe.category?.name" />
       <UBadge :label="recipe.nbPersons" icon="material-symbols:fork-spoon" />
       <UBadge
@@ -42,6 +46,7 @@ const { data: markdown } = await useAsyncData('markdown', () =>
         :icon="mealTag.icon"
         color="secondary"
       />
+      <RecipesByIdHouseholdButton :recipe />
     </div>
 
     <div class="flex flex-col sm:grid sm:grid-cols-2 gap-6 items-start">

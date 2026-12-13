@@ -33,12 +33,13 @@ export default function () {
    * invalidation is needed when it changes.
    */
   const getImage = async (
-    recipe: Pick<IRecipe, 'id' | 'imagePath' | 'hasImage'>,
+    recipe: Pick<IRecipe, 'id' | 'imagePath' | 'hasImage' | 'ownerId'>,
     size: TRecipeImageSize = 'full'
   ) => {
     if (!user.value?.id) return
 
-    const path = resolveRecipeImagePath(recipe, user.value.id)
+    // Old photos sit in their author's folder
+    const path = resolveRecipeImagePath(recipe, recipe.ownerId ?? user.value.id)
     if (!path) {
       imageUrl.value = undefined
       return

@@ -29,6 +29,59 @@ export type Database = {
         }
         Relationships: []
       }
+      household_members: {
+        Row: {
+          household_id: string
+          joined_at: string
+          role: Database["public"]["Enums"]["HouseholdRole"]
+          user_id: string
+        }
+        Insert: {
+          household_id: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["HouseholdRole"]
+          user_id: string
+        }
+        Update: {
+          household_id?: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["HouseholdRole"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "household_members_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      households: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: Database["public"]["Enums"]["HouseholdKind"]
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["HouseholdKind"]
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["HouseholdKind"]
+          name?: string
+        }
+        Relationships: []
+      }
       ingredients: {
         Row: {
           id: number
@@ -82,6 +135,7 @@ export type Database = {
       }
       planning: {
         Row: {
+          household_id: string
           date: string
           id: number
           note: string | null
@@ -90,6 +144,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          household_id?: string
           date: string
           id?: number
           note?: string | null
@@ -98,6 +153,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          household_id?: string
           date?: string
           id?: number
           note?: string | null
@@ -117,6 +173,7 @@ export type Database = {
       }
       recipes: {
         Row: {
+          household_id: string
           category_id: number | null
           content: string | null
           created_at: string
@@ -130,6 +187,7 @@ export type Database = {
           owner_id: string | null
         }
         Insert: {
+          household_id?: string
           category_id?: number | null
           content?: string | null
           created_at?: string
@@ -143,6 +201,7 @@ export type Database = {
           owner_id?: string | null
         }
         Update: {
+          household_id?: string
           category_id?: number | null
           content?: string | null
           created_at?: string
@@ -167,16 +226,19 @@ export type Database = {
       }
       shopping_list: {
         Row: {
+          household_id: string
           created_at: string
           id: number
           user_id: string | null
         }
         Insert: {
+          household_id?: string
           created_at?: string
           id?: number
           user_id?: string | null
         }
         Update: {
+          household_id?: string
           created_at?: string
           id?: number
           user_id?: string | null
@@ -286,30 +348,40 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_recipe: {
+        Args: { p_recipe_id: number }
+        Returns: boolean
+      }
+      can_plan_recipe: {
+        Args: { p_household_id: string; p_recipe_id: number }
+        Returns: boolean
+      }
       generate_and_insert_shopping_list: {
-        Args: { p_dates: string[]; p_user_id: string }
+        Args: { p_dates: string[]; p_household_id: string }
         Returns: number
       }
-      get_favorite_recipes:
-        | {
-            Args: never
-            Returns: {
-              recipe_id: number
-            }[]
-          }
-        | {
-            Args: { user_uuid: string }
-            Returns: {
-              category_id: string
-              category_name: string
-              data: string
-              id: number
-              nb_persons: number
-              recipe_name: string
-            }[]
-          }
+      get_favorite_recipes: {
+        Args: never
+        Returns: {
+          category_id: number
+          category_name: string
+          data: string
+          id: number
+          nb_persons: number
+          recipe_name: string
+        }[]
+      }
+      is_household_member: {
+        Args: { p_household_id: string }
+        Returns: boolean
+      }
+      personal_household_id: { Args: never; Returns: string }
+      recipe_id_from_image_path: { Args: { p_name: string }; Returns: number }
+      shared_household_id: { Args: never; Returns: string }
     }
     Enums: {
+      HouseholdKind: "personal" | "shared"
+      HouseholdRole: "owner" | "member"
       IngredientUnit:
         | "cl"
         | "kg"
@@ -447,6 +519,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      HouseholdKind: ["personal", "shared"],
+      HouseholdRole: ["owner", "member"],
       IngredientUnit: ["cl", "kg", "g", "c.a.s", "c.a.c", "l", "ml", "sachet"],
       MealType: ["lunch", "dinner", "both"],
     },

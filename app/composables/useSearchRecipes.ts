@@ -1,6 +1,7 @@
 import { useDebounceFn } from '@vueuse/core'
 import type { IRecipe } from '~~/server/api/recipes/type'
 import { RECIPES_PAGE_SIZE } from '~~/shared/utils/recipes-pagination'
+import type { THouseholdSpace } from '~~/shared/utils/household-space'
 
 interface IUseSearchRecipesOptions {
   /**
@@ -8,10 +9,12 @@ interface IUseSearchRecipesOptions {
    * planning select or the home search, keep fetching the whole list.
    */
   paginated?: boolean
+  /** Only the recipes of this space, e.g. the household planning */
+  space?: () => THouseholdSpace | undefined
 }
 
 export default function (options: IUseSearchRecipesOptions = {}) {
-  const { paginated = false } = options
+  const { paginated = false, space } = options
 
   const recipeStore = useRecipesStore()
   const {
@@ -30,6 +33,7 @@ export default function (options: IUseSearchRecipesOptions = {}) {
     categoryId: filters.value.categoryId,
     mealType: filters.value.mealType,
     notRecent: filters.value.notRecent || undefined,
+    space: space?.(),
     ...(paginated ? { page: pageIndex, pageSize: RECIPES_PAGE_SIZE } : {}),
   })
 
@@ -37,7 +41,7 @@ export default function (options: IUseSearchRecipesOptions = {}) {
     loading.value = true
     error.value = false
 
-    const key = `recipes-${paginated ? 'paged-' : ''}${JSON.stringify(filters.value)}`
+    const key = `recipes-${paginated ? 'paged-' : ''}${space?.() ?? 'all'}-${JSON.stringify(filters.value)}`
 
     try {
       page.value = 0
