@@ -49,13 +49,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-deps
 
-      # Local Supabase in Docker (migrations + seed, no production data),
-      # started in the background: it pulls images and boots Postgres while
-      # the next steps install Playwright and build the app
-      - name: Start local Supabase (background)
+      # Local Supabase in Docker (migrations + seed, no production data) and
+      # Playwright's system libraries (apt) are set up in the background while
+      # the next steps build the app. "Wait for background setup" joins them.
+      - name: Start local Supabase and Playwright system deps (background)
         run: |
-          ( npx supabase start -x "$SUPABASE_START_EXCLUDE"; echo $? > /tmp/supabase-start.exit ) \
-            > /tmp/supabase-start.log 2>&1 &
+          mkdir -p /tmp/bg
+          bg() { name=$1; shift; ( "$@"; echo $? > "/tmp/bg/$name.exit" ) > "/tmp/bg/$name.log" 2>&1 & }
+          bg supabase npx supabase start -x "$SUPABASE_START_EXCLUDE"
+          bg playwright-deps npx playwright install-deps chromium
 
       - name: Read Playwright version
         id: playwright
@@ -68,9 +70,9 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-chromium
 
-      - name: Install Playwright browser
+      - name: Download Playwright browser
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
       # Saved right away, so a failing test run still fills the cache
       - name: Save Playwright browsers
@@ -81,25 +83,25 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
 
-      # The browsers come from the cache, the system libraries do not
-      - name: Install Playwright system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-
       - name: Build
         run: npm run build
 
-      - name: Wait for local Supabase
+      - name: Wait for background setup
         run: |
-          for _ in $(seq 1 300); do
-            [ -f /tmp/supabase-start.exit ] && break
-            sleep 1
+          status=0
+          for name in playwright-deps supabase; do
+            for _ in $(seq 1 300); do
+              [ -f "/tmp/bg/$name.exit" ] && break
+              sleep 1
+            done
+            echo "::group::$name"; cat "/tmp/bg/$name.log"; echo "::endgroup::"
+            if [ ! -f "/tmp/bg/$name.exit" ]; then
+              echo "::error::$name did not finish within 5 minutes"; status=1
+            elif [ "$(cat "/tmp/bg/$name.exit")" != 0 ]; then
+              echo "::error::$name failed"; status=1
+            fi
           done
-          echo "::group::supabase start"; cat /tmp/supabase-start.log; echo "::endgroup::"
-          if [ ! -f /tmp/supabase-start.exit ]; then
-            echo "::error::Local Supabase did not start within 5 minutes"; exit 1
-          fi
-          exit "$(cat /tmp/supabase-start.exit)"
+          exit $status
 
       - name: Use the local Supabase keys
         run: |
