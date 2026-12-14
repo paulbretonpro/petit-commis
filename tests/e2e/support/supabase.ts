@@ -68,15 +68,15 @@ export const getUserId = async (email: string) => {
   return user.id
 }
 
-export const getPersonalHouseholdId = async (userId: string) => {
+/** The household of a user: every user belongs to exactly one */
+export const getHouseholdId = async (userId: string) => {
   const { data, error } = await adminClient()
-    .from('households')
-    .select('id')
-    .eq('kind', 'personal')
-    .eq('created_by', userId)
+    .from('household_members')
+    .select('household_id')
+    .eq('user_id', userId)
     .single()
   if (error) throw error
-  return data.id
+  return data.household_id
 }
 
 /** Today in YYYY-MM-DD, in the timezone the browser uses */
@@ -86,17 +86,17 @@ export const todayIso = () =>
   )
 
 /**
- * A recipe with ingredients in the user's personal household, created
+ * A recipe with ingredients in the user's household, created
  * directly in the database (the form has no ingredient picker).
  */
 export const createRecipeWithIngredients = async (
   userId: string,
   name: string,
-  /** Household of the recipe, the user's personal one by default */
+  /** Household of the recipe, the user's own by default */
   household?: string
 ) => {
   const admin = adminClient()
-  const householdId = household ?? (await getPersonalHouseholdId(userId))
+  const householdId = household ?? (await getHouseholdId(userId))
 
   const { data: recipe, error } = await admin
     .from('recipes')
@@ -182,24 +182,37 @@ export const planMeal = async (meal: {
   return data.id
 }
 
-/** A shared household ("foyer") with the given members */
+/**
+ * A household ("foyer") of several members: the others join the household
+ * of the first one, and their own (empty) household is deleted.
+ */
 export const createSharedHousehold = async (memberIds: string[]) => {
   const admin = adminClient()
-  const { data, error } = await admin
-    .from('households')
-    .insert({ kind: 'shared', name: 'Foyer E2E', created_by: memberIds[0] })
-    .select('id')
-    .single()
-  if (error) throw error
+  const [firstId, ...othersIds] = memberIds
+  if (!firstId) throw new Error('A household needs at least one member')
 
-  const { error: membersError } = await admin.from('household_members').insert(
-    memberIds.map((userId) => ({
-      household_id: data.id,
-      user_id: userId,
-      role: 'owner' as const,
-    }))
-  )
-  if (membersError) throw membersError
+  const householdId = await getHouseholdId(firstId)
 
-  return data.id
+  for (const userId of othersIds) {
+    const previousId = await getHouseholdId(userId)
+
+    const { error: leaveError } = await admin
+      .from('household_members')
+      .delete()
+      .eq('user_id', userId)
+    if (leaveError) throw leaveError
+
+    const { error: deleteError } = await admin
+      .from('households')
+      .delete()
+      .eq('id', previousId)
+    if (deleteError) throw deleteError
+
+    const { error: joinError } = await admin
+      .from('household_members')
+      .insert({ household_id: householdId, user_id: userId, role: 'member' })
+    if (joinError) throw joinError
+  }
+
+  return householdId
 }

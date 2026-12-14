@@ -14,7 +14,7 @@ export interface IRecipe {
   mealType?: TRecipeMealTag | null
   /** Author of the recipe */
   ownerId?: string | null
-  /** Space the recipe belongs to (personal or household) */
+  /** Household the recipe belongs to */
   householdId?: string
 
   category?: ICategory

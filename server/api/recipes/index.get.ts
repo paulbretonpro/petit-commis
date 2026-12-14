@@ -1,10 +1,9 @@
 import { serverSupabaseClient } from '#supabase/server'
 import z from 'zod'
-import { HOUSEHOLD_SPACES } from '~~/shared/utils/household-space'
 import useChangeCaseObject from '~/composables/useChangeCaseObject'
 import type { Database } from '~~/database.types'
 import { getUser } from '~~/server/functions/check-params'
-import { getUserHouseholds } from '~~/server/functions/household'
+import { getUserHousehold } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 import { RECIPES_PAGE_SIZE } from '~~/shared/utils/recipes-pagination'
 
@@ -16,8 +15,6 @@ const ParamsSchema = z.object({
   ingredientIds: z.array(z.number()).default([]),
   categoryId: z.string().nullish(),
   mealType: z.enum(['lunch', 'dinner']).nullish(),
-  // Only the recipes of one space (personal or household)
-  space: z.enum(HOUSEHOLD_SPACES).nullish(),
   notRecent: z
     .enum(['true', 'false'])
     .nullish()
@@ -31,7 +28,7 @@ const ParamsSchema = z.object({
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
   await getUser(event)
-  const households = await getUserHouseholds(client)
+  const household = await getUserHousehold(client)
 
   const params = await getValidatedQuery(event, ParamsSchema.parse)
 
@@ -57,22 +54,13 @@ export default defineEventHandler(async (event) => {
       )
     `
     )
-    .in('household_id', households.ids)
+    .eq('household_id', household.id)
     .order('created_at', { ascending: false })
     // Tie-breaker so pages stay stable when two recipes share a timestamp
     .order('id', { ascending: false })
 
   if (params.search) {
     query.ilike('name', `%${params.search}%`)
-  }
-
-  if (params.space) {
-    query.eq(
-      'household_id',
-      params.space === 'shared' && households.shared
-        ? households.shared.id
-        : households.personal
-    )
   }
 
   if (params.categoryId) {
@@ -93,7 +81,7 @@ export default defineEventHandler(async (event) => {
     const { data: recent, error } = await client
       .from(TableEnum.PLANNING)
       .select('recipe_id')
-      .in('household_id', households.ids)
+      .eq('household_id', household.id)
       .gte('date', since.toISOString().slice(0, 10))
       .not('recipe_id', 'is', null)
 

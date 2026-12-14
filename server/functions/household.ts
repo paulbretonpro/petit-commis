@@ -1,75 +1,39 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { H3Event } from 'h3'
 import type { Database } from '~~/database.types'
-import {
-  HOUSEHOLD_SPACE_COOKIE,
-  HOUSEHOLD_SPACES,
-  type THouseholdSpace,
-} from '~~/shared/utils/household-space'
 
-export interface IUserHouseholds {
-  personal: string
-  shared: { id: string; name: string } | null
-  /** Every household the user can read */
-  ids: string[]
+export interface IUserHousehold {
+  id: string
+  name: string
+  /** Ids of every member, the signed-in user included */
+  memberIds: string[]
 }
 
 /**
- * Households of the signed-in user. RLS only returns the ones they belong to.
+ * Household of the signed-in user. Every user belongs to exactly one: alone,
+ * it only has them as a member. RLS only returns that one.
  */
-export const getUserHouseholds = async (
+export const getUserHousehold = async (
   client: SupabaseClient<Database>
-): Promise<IUserHouseholds> => {
+): Promise<IUserHousehold> => {
   const { data, error } = await client
     .from('households')
-    .select('id, kind, name')
+    .select('id, name, members:household_members(user_id)')
+    .maybeSingle()
 
   if (error) {
     throw createError({ statusCode: 500, statusMessage: error.message })
   }
 
-  const personal = data.find((household) => household.kind === 'personal')
-  const shared = data.find((household) => household.kind === 'shared')
-
-  if (!personal) {
+  if (!data) {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Espace personnel introuvable',
+      statusMessage: 'Foyer introuvable',
     })
   }
 
   return {
-    personal: personal.id,
-    shared: shared ? { id: shared.id, name: shared.name } : null,
-    ids: data.map((household) => household.id),
+    id: data.id,
+    name: data.name,
+    memberIds: data.members.map((member) => member.user_id),
   }
 }
-
-const isSpace = (value: unknown): value is THouseholdSpace =>
-  HOUSEHOLD_SPACES.includes(value as THouseholdSpace)
-
-/**
- * Space asked for by the request: an explicit value first, otherwise the
- * space picked in the app (cookie), otherwise the personal space.
- */
-export const getRequestedSpace = (
-  event: H3Event,
-  explicit?: unknown
-): THouseholdSpace => {
-  if (isSpace(explicit)) return explicit
-
-  const cookie = getCookie(event, HOUSEHOLD_SPACE_COOKIE)
-  return isSpace(cookie) ? cookie : 'personal'
-}
-
-/**
- * Household id for a space. Falls back to the personal space when the user
- * has no shared household yet.
- */
-export const getSpaceHouseholdId = (
-  households: IUserHouseholds,
-  space: THouseholdSpace
-) =>
-  space === 'shared' && households.shared
-    ? households.shared.id
-    : households.personal

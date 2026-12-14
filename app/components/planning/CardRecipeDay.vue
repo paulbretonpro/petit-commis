@@ -17,12 +17,7 @@ const toast = useToast()
 const loading = ref(false)
 const searchRecipe = ref<string>()
 
-const { currentSpace } = useHouseholdSpace()
-
-// The household planning only offers household recipes
-const { fetchRecipes, recipes } = useSearchRecipes({
-  space: () => (currentSpace.value === 'shared' ? 'shared' : undefined),
-})
+const { fetchRecipes, recipes } = useSearchRecipes()
 
 watch(searchRecipe, async () => {
   loading.value = true
@@ -39,7 +34,6 @@ const handleAddRecipeToPlanning = async (recipeId: number) => {
         date: props.day.toString(),
         type: props.type,
         recipeId,
-        space: currentSpace.value,
       },
     })
 

@@ -1,6 +1,5 @@
 import type { DateValue } from '@internationalized/date'
 import type { Ref } from 'vue'
-import type { THouseholdSpace } from '~~/shared/utils/household-space'
 
 export default function () {
   const toast = useToast()
@@ -15,8 +14,7 @@ export default function () {
 
   const handleAddRecipeToPlanning = async (
     recipeId: number,
-    close: () => void,
-    space?: THouseholdSpace
+    close: () => void
   ) => {
     btnLoading.value = true
 
@@ -27,7 +25,6 @@ export default function () {
           date: selectDay.value.date?.toString(),
           recipeId: recipeId,
           type: selectDay.value.type,
-          space,
         },
       })
 

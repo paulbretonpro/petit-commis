@@ -2,21 +2,15 @@ import { serverSupabaseClient } from '#supabase/server'
 import z from 'zod'
 import type { Database } from '~~/database.types'
 import { getUser } from '~~/server/functions/check-params'
-import {
-  getRequestedSpace,
-  getSpaceHouseholdId,
-  getUserHouseholds,
-} from '~~/server/functions/household'
-import { HOUSEHOLD_SPACES } from '~~/shared/utils/household-space'
+import { getUserHousehold } from '~~/server/functions/household'
 
 const BodySchema = z.object({
   dates: z.array(z.string()).min(1),
-  space: z.enum(HOUSEHOLD_SPACES).optional(),
 })
 
 /**
- * Builds a shopping list from the planning of one space: the list belongs
- * to that same space.
+ * Builds a shopping list from the household planning: the list belongs to
+ * the household too.
  */
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
@@ -29,16 +23,12 @@ export default defineEventHandler(async (event) => {
     return { status: 400, body: { error: 'Missing dates array' } }
   }
 
-  const households = await getUserHouseholds(client)
-  const householdId = getSpaceHouseholdId(
-    households,
-    getRequestedSpace(event, parsed.data.space)
-  )
+  const household = await getUserHousehold(client)
 
   const { data, error } = await client.rpc(
     'generate_and_insert_shopping_list',
     {
-      p_household_id: householdId,
+      p_household_id: household.id,
       p_dates: parsed.data.dates,
     }
   )

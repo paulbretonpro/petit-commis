@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import type { IPlanning } from '~~/server/api/planning/type'
 
 const day = today()
-const { currentSpace } = useHouseholdSpace()
 
 const { data: planning, pending } = useFetch<IPlanning[]>('/api/planning', {
   key: 'home-today-planning',
@@ -10,7 +10,6 @@ const { data: planning, pending } = useFetch<IPlanning[]>('/api/planning', {
     date_start: day.toString(),
     date_end: day.toString(),
     with_resources: true,
-    space: currentSpace,
   },
   default: () => [],
   server: false,
@@ -60,7 +59,7 @@ const meals = computed(() =>
 
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <component
-        :is="meal.planning?.recipe ? resolveComponent('NuxtLink') : 'div'"
+        :is="meal.planning?.recipe ? NuxtLink : 'div'"
         v-for="meal in meals"
         :key="meal.type"
         :to="

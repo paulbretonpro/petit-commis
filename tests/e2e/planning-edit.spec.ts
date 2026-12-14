@@ -3,7 +3,7 @@ import { loginAs } from './support/auth'
 import {
   createRecipeWithIngredients,
   createTestUser,
-  getPersonalHouseholdId,
+  getHouseholdId,
   isoDate,
   planMeal,
 } from './support/supabase'
@@ -47,7 +47,7 @@ test('retirer un repas du planning', async ({ page }) => {
   const recipe = await createRecipeWithIngredients(user.id, name)
   await planMeal({
     userId: user.id,
-    householdId: await getPersonalHouseholdId(user.id),
+    householdId: await getHouseholdId(user.id),
     date: isoDate(),
     type: 1,
     recipeId: recipe.id,
@@ -75,7 +75,7 @@ test("le menu du jour s'affiche sur l'accueil", async ({ page }) => {
   const recipe = await createRecipeWithIngredients(user.id, name)
   await planMeal({
     userId: user.id,
-    householdId: await getPersonalHouseholdId(user.id),
+    householdId: await getHouseholdId(user.id),
     date: isoDate(),
     type: 0,
     recipeId: recipe.id,

@@ -1,7 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
-import { getUserHouseholds } from '~~/server/functions/household'
+import { getUserHousehold } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 
 export default defineEventHandler(async (event) => {
@@ -12,14 +12,14 @@ export default defineEventHandler(async (event) => {
 
   // Récupération de l'utilisateur connecté
   await getUser(event)
-  const households = await getUserHouseholds(client)
+  const household = await getUserHousehold(client)
 
-  // Uniquement dans un espace de l'utilisateur
+  // Uniquement dans au foyer de l'utilisateur
   const { error } = await client
     .from(TableEnum.PLANNING)
     .delete()
     .eq('id', planningId)
-    .in('household_id', households.ids)
+    .eq('household_id', household.id)
 
   if (error) {
     throw error
