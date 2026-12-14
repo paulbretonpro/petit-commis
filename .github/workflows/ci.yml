@@ -12,6 +12,8 @@ concurrency:
 
 permissions:
   contents: read
+  # The E2E job polls this run's artifacts for the build
+  actions: read
 
 jobs:
   lint:
@@ -32,16 +34,40 @@ jobs:
       - uses: ./.github/actions/setup-deps
       - run: npm run typecheck
 
+  # Builds on its own runner while the E2E job boots Supabase on another one
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The local Supabase CLI always serves these: its API URL and the demo
+      # keys signed with its default JWT secret. Knowing them up front lets
+      # the app build while Supabase starts elsewhere; the E2E job checks
+      # them and rebuilds if the CLI ever hands out other keys.
+      SUPABASE_URL: http://127.0.0.1:54321
+      SUPABASE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+      SUPABASE_SERVICE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-deps
+      - run: npm run build
+      # One tarball uploads much faster than thousands of small files
+      - run: tar -cf app-build.tar .output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-build
+          path: app-build.tar
+          compression-level: 1
+          retention-days: 1
+
+  # Not `needs: build`: it starts Supabase and Playwright right away, then
+  # waits for the build artifact of this run
   e2e:
-    name: Build & E2E
+    name: E2E
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       SUPABASE_START_EXCLUDE: studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
-      # The local Supabase CLI always serves these: its API URL and the demo
-      # keys signed with its default JWT secret. Knowing them up front lets
-      # the app build while Supabase starts; "Use the local Supabase keys"
-      # checks them and rebuilds if the CLI ever hands out other keys.
       SUPABASE_URL: http://127.0.0.1:54321
       SUPABASE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
       SUPABASE_SERVICE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
@@ -50,8 +76,8 @@ jobs:
       - uses: ./.github/actions/setup-deps
 
       # Local Supabase in Docker (migrations + seed, no production data) and
-      # Playwright's system libraries (apt) are set up in the background while
-      # the next steps build the app. "Wait for background setup" joins them.
+      # Playwright's system libraries (apt), set up in the background while
+      # the Build job runs. "Wait for background setup" joins them.
       - name: Start local Supabase and Playwright system deps (background)
         run: |
           mkdir -p /tmp/bg
@@ -83,9 +109,6 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
 
-      - name: Build
-        run: npm run build
-
       - name: Wait for background setup
         run: |
           status=0
@@ -102,6 +125,30 @@ jobs:
             fi
           done
           exit $status
+
+      - name: Wait for the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run="repos/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          attempt="${{ github.run_attempt }}"
+          for _ in $(seq 1 200); do
+            if [ "$(gh api "$run/artifacts?name=app-build" --jq '.total_count')" != 0 ]; then
+              echo "The build is ready"; exit 0
+            fi
+            conclusion=$(gh api "$run/attempts/$attempt/jobs" --jq '.jobs[] | select(.name == "Build") | .conclusion // ""')
+            if [ -n "$conclusion" ] && [ "$conclusion" != success ]; then
+              echo "::error::The Build job ended with: $conclusion"; exit 1
+            fi
+            sleep 3
+          done
+          echo "::error::No build after 10 minutes"; exit 1
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-build
+
+      - run: tar -xf app-build.tar && rm app-build.tar
 
       - name: Use the local Supabase keys
         run: |
