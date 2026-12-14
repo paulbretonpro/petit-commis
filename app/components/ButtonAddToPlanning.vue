@@ -37,7 +37,7 @@ const {
   selectDay,
 } = usePlanning()
 
-const { currentSpace, households, loadHouseholds } = useHouseholdSpace()
+const { households, loadHouseholds } = useHouseholdSpace()
 
 // The household planning only takes household recipes
 const canUseShared = computed(
@@ -47,7 +47,8 @@ const canUseShared = computed(
       props.recipeHouseholdId === households.value.shared.id)
 )
 
-const targetSpace = ref<THouseholdSpace>('personal')
+// Household planning first, whatever space the app shows
+const targetSpace = ref<THouseholdSpace>('shared')
 
 const spaceItems = computed(() =>
   (['personal', 'shared'] as const).map((value) => ({
@@ -127,10 +128,7 @@ const getUnvailableDate = (date: DateValue) => {
 
 const handleOpen = async () => {
   await loadHouseholds()
-  targetSpace.value =
-    currentSpace.value === 'shared' && canUseShared.value
-      ? 'shared'
-      : 'personal'
+  targetSpace.value = canUseShared.value ? 'shared' : 'personal'
   await fetchPlanning(selectDay.value.date ?? today())
 }
 

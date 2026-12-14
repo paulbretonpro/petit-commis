@@ -6,6 +6,7 @@ import {
   getSpaceHouseholdId,
   getUserHouseholds,
 } from '~~/server/functions/household'
+import { DEFAULT_HOUSEHOLD_SPACE } from '~~/shared/utils/household-space'
 import { TableEnum } from '~~/shared/types/database-type'
 import { RecipeFormCreateSchema } from '~~/app/utils/types/recipes'
 
@@ -21,7 +22,10 @@ export default defineEventHandler(async (event) => {
 
   // New recipes go to the household by default: it is the shared library
   const households = await getUserHouseholds(client)
-  const householdId = getSpaceHouseholdId(households, body.space ?? 'shared')
+  const householdId = getSpaceHouseholdId(
+    households,
+    body.space ?? DEFAULT_HOUSEHOLD_SPACE
+  )
 
   // Création de la recette
   const {
