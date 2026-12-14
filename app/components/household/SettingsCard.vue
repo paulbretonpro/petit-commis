@@ -8,6 +8,8 @@ onMounted(fetchHousehold)
 const inviteOpen = ref(false)
 const askName = ref(false)
 const joinOpen = ref(false)
+const renameOpen = ref(false)
+const leaveOpen = ref(false)
 
 const openInvite = (withName: boolean) => {
   askName.value = withName
@@ -35,13 +37,35 @@ watch(inviteOpen, (value) => {
     </div>
 
     <div v-else-if="isShared" class="flex flex-col gap-4">
-      <div>
-        <div class="font-medium">{{ household.name }}</div>
-        <div class="text-sm text-muted">
-          {{ household.memberCount }} membres partagent les recettes, le
-          planning et les listes de courses.
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-medium truncate">{{ household.name }}</div>
+          <div class="text-sm text-muted">
+            {{ household.memberCount }} membres partagent les recettes, le
+            planning et les listes de courses.
+          </div>
         </div>
+        <UButton
+          icon="material-symbols:ink-pen"
+          variant="ghost"
+          color="neutral"
+          aria-label="Renommer le foyer"
+          @click="renameOpen = true"
+        />
       </div>
+
+      <ul class="divide-y divide-default rounded-lg ring ring-default">
+        <li
+          v-for="member in household.members"
+          :key="member.email"
+          class="flex items-center gap-3 px-3 py-2"
+        >
+          <UAvatar :alt="member.email" size="sm" />
+          <span class="flex-1 truncate text-sm">{{ member.email }}</span>
+          <UBadge v-if="member.isMe" label="Toi" variant="subtle" size="sm" />
+        </li>
+      </ul>
+
       <UButton
         block
         variant="subtle"
@@ -49,6 +73,15 @@ watch(inviteOpen, (value) => {
         @click="openInvite(false)"
       >
         Inviter quelqu'un
+      </UButton>
+      <UButton
+        block
+        variant="ghost"
+        color="error"
+        icon="material-symbols:logout-rounded"
+        @click="leaveOpen = true"
+      >
+        Quitter le foyer
       </UButton>
     </div>
 
@@ -79,5 +112,7 @@ watch(inviteOpen, (value) => {
 
     <HouseholdInviteModal v-model:open="inviteOpen" :ask-name="askName" />
     <HouseholdJoinModal v-model:open="joinOpen" />
+    <HouseholdRenameModal v-model:open="renameOpen" />
+    <HouseholdLeaveModal v-model:open="leaveOpen" />
   </UCard>
 </template>

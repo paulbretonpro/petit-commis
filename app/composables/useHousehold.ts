@@ -1,7 +1,14 @@
+export interface IHouseholdMember {
+  email: string
+  isMe: boolean
+  joinedAt: string
+}
+
 export interface IHousehold {
   id: string
   name: string
   memberCount: number
+  members: IHouseholdMember[]
 }
 
 export interface IHouseholdInvite {
@@ -56,8 +63,15 @@ export default function () {
     await navigateTo('/home')
   }
 
+  /** Back to a household of one, empty */
+  const leaveHousehold = async () => {
+    await $fetch('/api/households/leave', { method: 'POST' })
+    await resetAfterHouseholdChange()
+  }
+
   return {
     fetchHousehold,
+    leaveHousehold,
     resetAfterHouseholdChange,
     household,
     isShared,

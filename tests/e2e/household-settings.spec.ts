@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { loginAs } from './support/auth'
-import { createTestUser, getHouseholdId } from './support/supabase'
+import {
+  adminClient,
+  createRecipeWithIngredients,
+  createSharedHousehold,
+  createTestUser,
+  getHouseholdId,
+} from './support/supabase'
 
 // Users of their own: these tests change households
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -70,4 +76,46 @@ test('le lien du QR code ramène sur la page après la connexion', async ({
   await page.getByRole('button', { name: 'Rejoindre' }).click()
   await expect(page).toHaveURL(/\/home$/)
   expect(await getHouseholdId(joiner.id)).toBe(await getHouseholdId(owner.id))
+})
+
+test('quitter le foyer laisse ses recettes aux autres membres', async ({
+  page,
+}) => {
+  const member = await createTestUser('quitter-membre')
+  const partner = await createTestUser('quitter-partenaire')
+  const household = await createSharedHousehold([partner.id, member.id])
+  const recipe = await createRecipeWithIngredients(
+    member.id,
+    `Recette laissée ${Date.now()}`,
+    household
+  )
+
+  await loginAs(page, member)
+  await page.goto('/profile')
+  await expect(page.getByText(partner.email)).toBeVisible()
+  await page.getByRole('button', { name: 'Quitter le foyer' }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Quitter', exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/home$/)
+
+  expect(await getHouseholdId(member.id)).not.toBe(household)
+  expect(await getHouseholdId(partner.id)).toBe(household)
+
+  const { data } = await adminClient()
+    .from('recipes')
+    .select('household_id')
+    .eq('id', recipe.id)
+    .single()
+  expect(data?.household_id).toBe(household)
+
+  // Alone again: nothing left to leave
+  const again = await page.request.post('/api/households/leave')
+  expect(again.status()).toBe(409)
+
+  await page.goto('/profile')
+  await expect(
+    page.getByRole('button', { name: 'Créer un foyer' })
+  ).toBeVisible()
 })

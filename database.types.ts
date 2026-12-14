@@ -432,6 +432,15 @@ export type Database = {
           recipe_name: string
         }[]
       }
+      household_member_profiles: {
+        Args: never
+        Returns: {
+          email: string
+          joined_at: string
+          role: Database['public']['Enums']['HouseholdRole']
+          user_id: string
+        }[]
+      }
       is_household_member: {
         Args: { p_household_id: string }
         Returns: boolean
@@ -443,6 +452,7 @@ export type Database = {
           status: string
         }[]
       }
+      leave_household: { Args: never; Returns: string }
       preview_household_invite: {
         Args: { p_code: string }
         Returns: {
