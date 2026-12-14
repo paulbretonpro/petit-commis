@@ -1,7 +1,19 @@
-interface IHousehold {
+export interface IHousehold {
   id: string
   name: string
   memberCount: number
+}
+
+export interface IHouseholdInvite {
+  code: string
+  expiresAt: string
+}
+
+export interface IHouseholdInvitePreview {
+  status: 'ok' | 'already_member' | 'not_alone' | 'full'
+  householdName: string | null
+  memberCount: number | null
+  members: string[]
 }
 
 /**
@@ -11,8 +23,7 @@ interface IHousehold {
 export default function () {
   const household = useState<IHousehold | null>('household', () => null)
 
-  const loadHousehold = async () => {
-    if (household.value) return
+  const fetchHousehold = async () => {
     try {
       household.value = await $fetch<IHousehold>('/api/households')
     } catch {
@@ -20,8 +31,37 @@ export default function () {
     }
   }
 
+  const loadHousehold = async () => {
+    if (household.value) return
+    await fetchHousehold()
+  }
+
   /** Several people cook together in this household */
   const isShared = computed(() => (household.value?.memberCount ?? 0) > 1)
 
-  return { household, isShared, loadHousehold }
+  const renameHousehold = async (name: string) => {
+    await $fetch('/api/households', { method: 'PUT', body: { name } })
+    if (household.value) household.value = { ...household.value, name }
+  }
+
+  /**
+   * After joining or leaving a household every recipe, planning and list
+   * changes: drop what was loaded, then start again from the home page.
+   */
+  const resetAfterHouseholdChange = async () => {
+    useRecipesStore().clearCache()
+    clearNuxtData()
+    household.value = null
+    await fetchHousehold()
+    await navigateTo('/home')
+  }
+
+  return {
+    fetchHousehold,
+    resetAfterHouseholdChange,
+    household,
+    isShared,
+    loadHousehold,
+    renameHousehold,
+  }
 }

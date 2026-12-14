@@ -453,6 +453,7 @@ export type Database = {
         }[]
       }
       recipe_id_from_image_path: { Args: { p_name: string }; Returns: number }
+      rename_household: { Args: { p_name: string }; Returns: undefined }
       revoke_household_invite: { Args: never; Returns: undefined }
     }
     Enums: {
