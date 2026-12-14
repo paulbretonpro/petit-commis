@@ -47,6 +47,8 @@ watch(
   { immediate: true }
 )
 
+const note = computed(() => props.recipe.description?.trim() ?? '')
+
 const contentLines = ['w-2/5', 'w-1/2', 'w-1/3', 'w-full', 'w-11/12', 'w-4/5']
 </script>
 
@@ -80,40 +82,62 @@ const contentLines = ['w-2/5', 'w-1/2', 'w-1/3', 'w-full', 'w-11/12', 'w-4/5']
     </div>
 
     <div class="flex flex-col sm:grid sm:grid-cols-2 gap-6 items-start">
-      <div
-        class="relative md:sticky md:top-24 border border-gray-200 dark:border-neutral-800 rounded-lg overflow-hidden w-full"
-      >
-        <!-- Full available width, natural height capped at 20rem on mobile
-             and 28rem from sm up (cropped with object-cover beyond that).
-             Until the photo has loaded it stays out of the flow, behind a
-             placeholder that keeps the space. -->
-        <img
-          v-if="imageUrl && !imageFailed"
-          :src="imageUrl"
-          :alt="recipe.name"
-          decoding="async"
-          fetchpriority="high"
-          class="block w-full max-h-80 sm:max-h-[28rem] object-cover transition-opacity duration-300"
-          :class="
-            imageLoaded
-              ? 'h-auto opacity-100'
-              : 'absolute inset-0 h-full opacity-0'
-          "
-          @load="imageLoaded = true"
-          @error="imageFailed = true"
-        />
+      <div class="flex flex-col gap-4 w-full md:sticky md:top-24">
         <div
-          v-if="!imageLoaded"
-          class="flex items-center justify-center w-full aspect-[4/3] max-h-80 sm:max-h-[28rem]"
-          :class="{ 'animate-pulse bg-accented': hasImage && !imageFailed }"
-          data-testid="recipe-image-placeholder"
+          class="relative border border-gray-200 dark:border-neutral-800 rounded-lg overflow-hidden w-full"
+        >
+          <!-- Full available width, natural height capped at 20rem on mobile
+               and 28rem from sm up (cropped with object-cover beyond that).
+               Until the photo has loaded it stays out of the flow, behind a
+               placeholder that keeps the space. -->
+          <img
+            v-if="imageUrl && !imageFailed"
+            :src="imageUrl"
+            :alt="recipe.name"
+            decoding="async"
+            fetchpriority="high"
+            class="block w-full max-h-80 sm:max-h-[28rem] object-cover transition-opacity duration-300"
+            :class="
+              imageLoaded
+                ? 'h-auto opacity-100'
+                : 'absolute inset-0 h-full opacity-0'
+            "
+            @load="imageLoaded = true"
+            @error="imageFailed = true"
+          />
+          <div
+            v-if="!imageLoaded"
+            class="flex items-center justify-center w-full aspect-[4/3] max-h-80 sm:max-h-[28rem]"
+            :class="{ 'animate-pulse bg-accented': hasImage && !imageFailed }"
+            data-testid="recipe-image-placeholder"
+          >
+            <UIcon
+              v-if="!hasImage || imageFailed"
+              :name="ICON_RECIPE_WITHOUT_IMAGE"
+              class="w-10 h-10"
+            />
+          </div>
+        </div>
+
+        <!-- Recipe note (the form's "Note" field), only on this page -->
+        <aside
+          v-if="note"
+          class="flex gap-3 rounded-lg border border-primary/20 bg-primary/5 p-4"
+          data-testid="recipe-note"
         >
           <UIcon
-            v-if="!hasImage || imageFailed"
-            :name="ICON_RECIPE_WITHOUT_IMAGE"
-            class="w-10 h-10"
+            name="material-symbols:sticky-note-2-outline"
+            class="size-5 shrink-0 text-primary mt-0.5"
           />
-        </div>
+          <div class="flex flex-col gap-1 min-w-0">
+            <span class="text-sm font-semibold text-primary">Note</span>
+            <!-- v-text: pre-line would otherwise keep the template's line breaks -->
+            <p
+              class="text-sm text-default whitespace-pre-line break-words"
+              v-text="note"
+            />
+          </div>
+        </aside>
       </div>
 
       <MDCRenderer
