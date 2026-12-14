@@ -1,7 +1,14 @@
+export interface IHouseholdMember {
+  email: string
+  isMe: boolean
+  joinedAt: string
+}
+
 export interface IHousehold {
   id: string
   name: string
   memberCount: number
+  members: IHouseholdMember[]
 }
 
 export interface IHouseholdInvite {
@@ -44,8 +51,16 @@ export default function () {
     if (household.value) household.value = { ...household.value, name }
   }
 
+  /** Back to a household of one, empty: the app reloads on the home page */
+  const leaveHousehold = async () => {
+    await $fetch('/api/households/leave', { method: 'POST' })
+    useRecipesStore().clearCache()
+    reloadNuxtApp({ path: '/home' })
+  }
+
   return {
     fetchHousehold,
+    leaveHousehold,
     household,
     isShared,
     loadHousehold,
