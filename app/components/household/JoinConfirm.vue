@@ -11,7 +11,7 @@ const props = defineProps<{
 const emit = defineEmits<{ cancel: [] }>()
 
 const toast = useToast()
-const { clearCache } = useRecipesStore()
+const { resetAfterHouseholdChange } = useHousehold()
 const joining = ref(false)
 
 const blockedMessage = computed(() =>
@@ -27,14 +27,12 @@ const handleJoin = async () => {
       method: 'POST',
       body: { code: props.code },
     })
-    clearCache()
     toast.add({
       title: 'Bienvenue dans le foyer',
       description: `Tu fais maintenant partie de « ${props.preview.householdName} »`,
       color: 'success',
     })
-    // Everything changes: recipes, planning, lists
-    reloadNuxtApp({ path: '/home' })
+    await resetAfterHouseholdChange()
   } catch (e) {
     const message = (e as { statusMessage?: string })?.statusMessage
     toast.add({

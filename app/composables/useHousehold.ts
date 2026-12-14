@@ -44,8 +44,21 @@ export default function () {
     if (household.value) household.value = { ...household.value, name }
   }
 
+  /**
+   * After joining or leaving a household every recipe, planning and list
+   * changes: drop what was loaded, then start again from the home page.
+   */
+  const resetAfterHouseholdChange = async () => {
+    useRecipesStore().clearCache()
+    clearNuxtData()
+    household.value = null
+    await fetchHousehold()
+    await navigateTo('/home')
+  }
+
   return {
     fetchHousehold,
+    resetAfterHouseholdChange,
     household,
     isShared,
     loadHousehold,
