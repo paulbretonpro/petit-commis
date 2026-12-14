@@ -51,16 +51,28 @@ export default function () {
     if (household.value) household.value = { ...household.value, name }
   }
 
-  /** Back to a household of one, empty: the app reloads on the home page */
+  /**
+   * After joining or leaving a household every recipe, planning and list
+   * changes: drop what was loaded, then start again from the home page.
+   */
+  const resetAfterHouseholdChange = async () => {
+    useRecipesStore().clearCache()
+    clearNuxtData()
+    household.value = null
+    await fetchHousehold()
+    await navigateTo('/home')
+  }
+
+  /** Back to a household of one, empty */
   const leaveHousehold = async () => {
     await $fetch('/api/households/leave', { method: 'POST' })
-    useRecipesStore().clearCache()
-    reloadNuxtApp({ path: '/home' })
+    await resetAfterHouseholdChange()
   }
 
   return {
     fetchHousehold,
     leaveHousehold,
+    resetAfterHouseholdChange,
     household,
     isShared,
     loadHousehold,
