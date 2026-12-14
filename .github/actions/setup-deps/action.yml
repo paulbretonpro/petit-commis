@@ -12,7 +12,7 @@ runs:
     # on a hit. The Supabase CLI binary lives in node_modules too.
     - name: Restore node_modules
       id: cache
-      uses: actions/cache@v4
+      uses: actions/cache/restore@v4
       with:
         path: node_modules
         key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
@@ -21,6 +21,15 @@ runs:
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: npm ci
+
+    # Saved right away, so a failing job still fills the cache
+    - name: Save node_modules
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      continue-on-error: true
+      with:
+        path: node_modules
+        key: ${{ steps.cache.outputs.cache-primary-key }}
 
     # `npm ci` runs `nuxt prepare` as postinstall; a cache hit skips it, and
     # lint, typecheck and build need the generated .nuxt folder
