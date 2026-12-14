@@ -3,10 +3,19 @@
 -- There is no "personal" and "shared" space any more: a user who cooks alone
 -- is the only member of their household, and joining someone else's
 -- household moves them (and their data) there. This migration:
+--   0. empties the planning, past and upcoming, for every household;
 --   1. merges the personal household of every member of a shared household
---      into that shared household, then deletes the emptied personal one;
+--      (recipes, shopping lists) into that shared household, then deletes the emptied personal one;
 --   2. makes a planning slot unique per household instead of per user;
 --   3. enforces one household per user and drops the household kind.
+
+-- ---------------------------------------------------------------------------
+-- 0. Start from an empty planning
+-- ---------------------------------------------------------------------------
+
+-- Everyone starts the single household with a fresh planning: nothing to
+-- merge between spaces, and no slot planned twice in a household
+delete from public.planning;
 
 -- ---------------------------------------------------------------------------
 -- 1. Merge personal households into the shared household of their owner
@@ -30,23 +39,10 @@ join public.households shared
 where personal.kind = 'personal'
 order by personal.id, shared_member.joined_at;
 
--- A slot already taken in the shared household wins over the personal one
-delete from public.planning p
-using household_merge m, public.planning kept
-where p.household_id = m.from_id
-  and kept.household_id = m.to_id
-  and kept.date = p.date
-  and kept.type = p.type;
-
 update public.recipes r
 set household_id = m.to_id
 from household_merge m
 where r.household_id = m.from_id;
-
-update public.planning p
-set household_id = m.to_id
-from household_merge m
-where p.household_id = m.from_id;
 
 update public.shopping_list s
 set household_id = m.to_id
@@ -73,14 +69,6 @@ where name = 'Mon espace';
 -- ---------------------------------------------------------------------------
 -- 2. Planning: one meal per slot and per household
 -- ---------------------------------------------------------------------------
-
--- Two members could plan the same slot: keep the most recent entry
-delete from public.planning p
-using public.planning newer
-where newer.household_id = p.household_id
-  and newer.date = p.date
-  and newer.type = p.type
-  and newer.id > p.id;
 
 alter table public.planning drop constraint unique_planning_entry;
 alter table public.planning drop constraint planning_pkey;
