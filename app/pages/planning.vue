@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const toast = useToast()
-const { currentSpace } = useHouseholdSpace()
 const { isMobile } = useDevice()
 const { isEditMode, nbSelectedDays, selectedDay } = storeToRefs(
   useShoppingListStore()
@@ -31,7 +30,6 @@ const handleSubmit = async () => {
       method: 'POST',
       body: {
         dates: selectedDay.value.map((day) => day.toString()),
-        space: currentSpace.value,
       },
     })
 

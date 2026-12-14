@@ -15,7 +15,7 @@ const open = defineModel<boolean>('open', { default: false })
 const toast = useToast()
 const { isMobile } = useDevice()
 const { clearCache } = useRecipesStore()
-const { isShared, canDelete } = useRecipeSpaceActions(() => props.recipe)
+const { isShared, canDelete } = useRecipeRights(() => props.recipe)
 
 const loading = ref(false)
 const upcoming = ref<number | null>(null)

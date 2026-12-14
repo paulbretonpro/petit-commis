@@ -2,11 +2,7 @@ import { serverSupabaseClient } from '#supabase/server'
 import useChangeCaseObject from '~~/app/composables/useChangeCaseObject'
 import type { Database } from '~~/database.types'
 import { getUser } from '~~/server/functions/check-params'
-import {
-  getSpaceHouseholdId,
-  getUserHouseholds,
-} from '~~/server/functions/household'
-import { DEFAULT_HOUSEHOLD_SPACE } from '~~/shared/utils/household-space'
+import { getUserHousehold } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 import { RecipeFormCreateSchema } from '~~/app/utils/types/recipes'
 
@@ -20,12 +16,8 @@ export default defineEventHandler(async (event) => {
     throw new Error('payload invalid')
   }
 
-  // New recipes go to the household by default: it is the shared library
-  const households = await getUserHouseholds(client)
-  const householdId = getSpaceHouseholdId(
-    households,
-    body.space ?? DEFAULT_HOUSEHOLD_SPACE
-  )
+  // New recipes go to the user's household
+  const household = await getUserHousehold(client)
 
   // Création de la recette
   const {
@@ -41,7 +33,7 @@ export default defineEventHandler(async (event) => {
       name: body.name,
       nb_persons: body.nbPersons,
       owner_id: user.id,
-      household_id: householdId,
+      household_id: household.id,
       has_image: body.hasImage,
       meal_type: body.mealType ?? null,
     })

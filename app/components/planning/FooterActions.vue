@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Planning actions (household space switch and shopping list creation) sit
+// Planning actions (shopping list creation) sit
 // in a footer: a bar fixed to the bottom of the screen on mobile, like the
 // recipe page action bar, and a bar stuck to the bottom of the page on
 // desktop, so they stay within reach while scrolling the planning.
@@ -16,9 +16,7 @@ const { isMobile } = useDevice()
 const { isEditMode, nbSelectedDays } = storeToRefs(useShoppingListStore())
 
 const submitLabel = computed(() =>
-  nbSelectedDays.value > 0
-    ? `Terminer (${nbSelectedDays.value})`
-    : 'Terminer'
+  nbSelectedDays.value > 0 ? `Terminer (${nbSelectedDays.value})` : 'Terminer'
 )
 
 const size = computed(() => (isMobile.value ? 'lg' : 'md'))
@@ -33,8 +31,6 @@ const size = computed(() => (isMobile.value ? 'lg' : 'md'))
         : 'sticky bottom-0 py-4'
     "
   >
-    <HouseholdSpaceSwitch />
-
     <div class="ml-auto flex items-center gap-3">
       <UButton
         v-if="!isEditMode"

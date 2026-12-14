@@ -6,23 +6,15 @@ import {
 } from '@internationalized/date'
 import type { RadioGroupItem } from '@nuxt/ui'
 import type { IPlanning } from '~~/server/api/planning/type'
-import {
-  HOUSEHOLD_SPACE_LABELS,
-  HOUSEHOLD_SPACES,
-  type THouseholdSpace,
-} from '~~/shared/utils/household-space'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     recipeId: number
-    /** Space of the recipe: personal recipes only go to the personal planning */
-    recipeHouseholdId?: string
     withoutLabel?: boolean
     variant?: 'subtle' | 'solid'
     size?: 'md' | 'lg'
   }>(),
   {
-    recipeHouseholdId: undefined,
     withoutLabel: false,
     variant: 'subtle',
     size: 'md',
@@ -37,27 +29,6 @@ const {
   handleReset,
   selectDay,
 } = usePlanning()
-
-const { households, loadHouseholds } = useHouseholdSpace()
-
-// The household planning only takes household recipes
-const canUseShared = computed(
-  () =>
-    !!households.value?.shared &&
-    (!props.recipeHouseholdId ||
-      props.recipeHouseholdId === households.value.shared.id)
-)
-
-// Household planning first, whatever space the app shows
-const targetSpace = ref<THouseholdSpace>('shared')
-
-const spaceItems = computed(() =>
-  HOUSEHOLD_SPACES.map((value) => ({
-    label: `Planning ${HOUSEHOLD_SPACE_LABELS[value].toLowerCase()}`,
-    value,
-    disabled: value === 'shared' && !canUseShared.value,
-  }))
-)
 
 const allUnavailableDate = ref<IPlanning[]>([])
 
@@ -110,7 +81,6 @@ const fetchPlanning = async (newDate: DateValue) => {
     params: {
       date_start: startOfMonth(newDate).toString(),
       date_end: endOfMonth(newDate).toString(),
-      space: targetSpace.value,
     },
   })
 
@@ -128,15 +98,8 @@ const getUnvailableDate = (date: DateValue) => {
 }
 
 const handleOpen = async () => {
-  await loadHouseholds()
-  targetSpace.value = canUseShared.value ? 'shared' : 'personal'
   await fetchPlanning(selectDay.value.date ?? today())
 }
-
-watch(targetSpace, () => {
-  selectDay.value.type = undefined
-  fetchPlanning(selectDay.value.date ?? today())
-})
 
 watch(
   () => selectDay.value.date,
@@ -164,13 +127,6 @@ watch(
     </ClientOnly>
     <template #body>
       <div class="flex flex-col gap-4">
-        <UTabs
-          v-if="households?.shared"
-          v-model="targetSpace"
-          :items="spaceItems"
-          :content="false"
-          size="sm"
-        />
         <div class="flex flex-col gap-4">
           <UCalendar
             v-model="selectDay.date"
@@ -218,7 +174,7 @@ watch(
           :disabled="isUnAvailableDate"
           block
           :loading="btnLoading"
-          @click="handleAddRecipeToPlanning(recipeId, close, targetSpace)"
+          @click="handleAddRecipeToPlanning(recipeId, close)"
           >Confirmer</UButton
         >
       </div>

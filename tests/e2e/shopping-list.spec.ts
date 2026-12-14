@@ -3,7 +3,7 @@ import { loginAs } from './support/auth'
 import {
   createRecipeWithIngredients,
   createTestUser,
-  getPersonalHouseholdId,
+  getHouseholdId,
   isoDate,
   planMeal,
   userClient,
@@ -15,7 +15,7 @@ test('cocher et retirer un ingrédient de la liste de courses', async ({
   page,
 }) => {
   const user = await createTestUser('courses')
-  const householdId = await getPersonalHouseholdId(user.id)
+  const householdId = await getHouseholdId(user.id)
   const recipe = await createRecipeWithIngredients(
     user.id,
     `Courses ${Date.now()}`

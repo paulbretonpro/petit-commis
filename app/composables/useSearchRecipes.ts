@@ -1,7 +1,6 @@
 import { useDebounceFn } from '@vueuse/core'
 import type { IRecipe } from '~~/server/api/recipes/type'
 import { RECIPES_PAGE_SIZE } from '~~/shared/utils/recipes-pagination'
-import type { THouseholdSpace } from '~~/shared/utils/household-space'
 
 interface IUseSearchRecipesOptions {
   /**
@@ -9,12 +8,10 @@ interface IUseSearchRecipesOptions {
    * planning select or the home search, keep fetching the whole list.
    */
   paginated?: boolean
-  /** Only the recipes of this space, e.g. the household planning */
-  space?: () => THouseholdSpace | undefined
 }
 
 export default function (options: IUseSearchRecipesOptions = {}) {
-  const { paginated = false, space } = options
+  const { paginated = false } = options
 
   const recipeStore = useRecipesStore()
   const {
@@ -27,18 +24,12 @@ export default function (options: IUseSearchRecipesOptions = {}) {
     page,
     hasMore,
   } = storeToRefs(recipeStore)
-  const { hasShared } = useHouseholdSpace()
 
   const getParams = (pageIndex: number) => ({
     search: filters.value.search,
     categoryId: filters.value.categoryId,
     mealType: filters.value.mealType,
     notRecent: filters.value.notRecent || undefined,
-    // The space filter of the recipe list only applies to the paginated list,
-    // and only when the user belongs to a household
-    space:
-      space?.() ??
-      (paginated && hasShared.value ? filters.value.space : undefined),
     ...(paginated ? { page: pageIndex, pageSize: RECIPES_PAGE_SIZE } : {}),
   })
 
@@ -46,7 +37,7 @@ export default function (options: IUseSearchRecipesOptions = {}) {
     loading.value = true
     error.value = false
 
-    const key = `recipes-${paginated ? 'paged-' : ''}${getParams(0).space ?? 'all'}-${JSON.stringify(filters.value)}`
+    const key = `recipes-${paginated ? 'paged-' : ''}${JSON.stringify(filters.value)}`
 
     try {
       page.value = 0

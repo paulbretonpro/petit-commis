@@ -57,24 +57,30 @@ test('le planning du foyer est commun aux membres', async ({ page }) => {
   const name = `Plat du foyer ${Date.now()}`
   const recipe = await createRecipeWithIngredients(author.id, name, householdId)
 
-  // L'auteur planifie dans l'espace foyer, via l'API de l'app
+  // L'auteur planifie, via l'API de l'app
   await loginAs(page, author)
   const response = await page.request.post('/api/planning', {
     data: {
       date: isoDate(),
       type: 1,
       recipeId: recipe.id,
-      space: 'shared',
     },
   })
   expect(response.ok()).toBe(true)
 
-  // Le membre le voit en passant sur l'espace Foyer
+  // Le membre le voit directement, sans rien choisir
   await loginAs(page, member)
   await page.goto('/planning')
-  await page.getByRole('tab', { name: 'Foyer' }).click()
   await expect(page.getByText(name)).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Perso' })).toHaveCount(0)
 
-  await page.getByRole('tab', { name: 'Perso' }).click()
-  await expect(page.getByText(name)).toHaveCount(0)
+  // Un seul repas par créneau pour tout le foyer
+  const second = await page.request.post('/api/planning', {
+    data: {
+      date: isoDate(),
+      type: 1,
+      recipeId: recipe.id,
+    },
+  })
+  expect(second.ok()).toBe(false)
 })

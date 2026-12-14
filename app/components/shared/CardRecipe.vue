@@ -77,7 +77,6 @@ if (props.recipe.id) {
           <LazyButtonAddToPlanning
             v-if="user && recipe.id"
             :recipe-id="recipe.id"
-            :recipe-household-id="recipe.householdId"
             without-label
             class="w-fit"
           />

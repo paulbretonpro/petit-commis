@@ -3,7 +3,7 @@ import { z } from 'zod'
 import useChangeCaseObject from '~/composables/useChangeCaseObject'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
-import { getUserHouseholds } from '~~/server/functions/household'
+import { getUserHousehold } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 
 const schema = z.object({
@@ -18,13 +18,13 @@ export default defineEventHandler(async (event) => {
 
   // Récupération de l'utilisateur connecté
   await getUser(event)
-  const households = await getUserHouseholds(client)
+  const household = await getUserHousehold(client)
 
-  // Vérification que la recette appartient à un espace de l'utilisateur
+  // Vérification que la recette appartient à au foyer de l'utilisateur
   const { data: recipe } = await client
     .from(TableEnum.RECIPES)
     .select('*')
-    .in('household_id', households.ids)
+    .eq('household_id', household.id)
     .eq('id', recipeId)
     .maybeSingle()
 

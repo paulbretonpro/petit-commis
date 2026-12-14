@@ -54,8 +54,6 @@ const { categories } = useCategories()
         />
       </UFormField>
 
-      <RecipesListSpaceFilter />
-
       <RecipesListMealFilters />
 
       <UButton

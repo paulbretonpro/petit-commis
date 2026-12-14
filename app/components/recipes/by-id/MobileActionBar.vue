@@ -9,26 +9,12 @@ const props = defineProps<{
   recipe: TRecipeWithIngredientSteps
 }>()
 
-const { isShared, canMove, canDelete, moving, handleMove } =
-  useRecipeSpaceActions(() => props.recipe)
+const { canDelete } = useRecipeRights(() => props.recipe)
 
 const deleteOpen = ref(false)
 
 const moreItems = computed<DropdownMenuItem[][]>(() => {
   const groups: DropdownMenuItem[][] = []
-
-  if (canMove.value) {
-    groups.push([
-      {
-        label: isShared.value ? 'Retirer du foyer' : 'Ajouter au foyer',
-        icon: isShared.value
-          ? 'material-symbols:lock-outline'
-          : 'material-symbols:home-outline-rounded',
-        disabled: moving.value,
-        onSelect: handleMove,
-      },
-    ])
-  }
 
   if (canDelete.value) {
     groups.push([
@@ -52,12 +38,7 @@ const moreItems = computed<DropdownMenuItem[][]>(() => {
     class="fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-default bg-default/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
     <div class="flex-1 min-w-0">
-      <ButtonAddToPlanning
-        :recipe-id="recipe.id"
-        :recipe-household-id="recipe.householdId"
-        variant="solid"
-        size="lg"
-      />
+      <ButtonAddToPlanning :recipe-id="recipe.id" variant="solid" size="lg" />
     </div>
 
     <UButton
@@ -78,7 +59,6 @@ const moreItems = computed<DropdownMenuItem[][]>(() => {
         variant="subtle"
         color="neutral"
         size="lg"
-        :loading="moving"
         aria-label="Plus d'actions"
       />
     </UDropdownMenu>

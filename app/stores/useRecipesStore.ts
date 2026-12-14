@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
 import type { IRecipe } from '~~/server/api/recipes/type'
-import type { THouseholdSpace } from '~~/shared/utils/household-space'
 
 export type TRecipeMealType = 'lunch' | 'dinner'
 
@@ -9,8 +8,6 @@ export interface IRecipeFilters {
   search?: string
   mealType?: TRecipeMealType
   notRecent?: boolean
-  /** Recipe list only: personal (private) or household recipes */
-  space?: THouseholdSpace
 }
 
 export const useRecipesStore = defineStore('recipes', () => {
@@ -28,7 +25,6 @@ export const useRecipesStore = defineStore('recipes', () => {
     categoryId: undefined,
     mealType: undefined,
     notRecent: false,
-    space: undefined,
   })
 
   const hasActiveFilters = computed(() =>
@@ -40,7 +36,6 @@ export const useRecipesStore = defineStore('recipes', () => {
     filters.value.search = undefined
     filters.value.mealType = undefined
     filters.value.notRecent = false
-    filters.value.space = undefined
   }
 
   return {

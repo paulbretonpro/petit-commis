@@ -57,11 +57,7 @@ const contentLines = ['w-2/5', 'w-1/2', 'w-1/3', 'w-full', 'w-11/12', 'w-4/5']
     <PageHeader v-if="isMobile" :title="recipe.name" wrap-title />
     <PageHeader v-else :title="recipe.name">
       <div class="flex gap-4">
-        <ButtonAddToPlanning
-          without-label
-          :recipe-id="recipe.id"
-          :recipe-household-id="recipe.householdId"
-        />
+        <ButtonAddToPlanning without-label :recipe-id="recipe.id" />
         <NuxtLink :to="`/recipes/${recipe.id}/edit`">
           <UButton icon="material-symbols:ink-pen" label="Modifier" />
         </NuxtLink>
@@ -78,7 +74,6 @@ const contentLines = ['w-2/5', 'w-1/2', 'w-1/3', 'w-full', 'w-11/12', 'w-4/5']
         :icon="mealTag.icon"
         color="secondary"
       />
-      <RecipesByIdHouseholdButton :recipe :without-button="isMobile" />
     </div>
 
     <div class="flex flex-col sm:grid sm:grid-cols-2 gap-6 items-start">
