@@ -3,7 +3,8 @@
  * they share with someone. Planning and shopping lists belong to one space;
  * recipes too, and personal recipes can be moved to the household.
  */
-export const HOUSEHOLD_SPACES = ['personal', 'shared'] as const
+/** Household first: it is the default space, so it leads every switch */
+export const HOUSEHOLD_SPACES = ['shared', 'personal'] as const
 
 export type THouseholdSpace = (typeof HOUSEHOLD_SPACES)[number]
 

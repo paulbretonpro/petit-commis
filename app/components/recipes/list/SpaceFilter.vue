@@ -18,14 +18,14 @@ watch(
 const spaceItems = [
   { label: 'Toutes', value: 'all' },
   {
-    label: 'Privées',
-    value: 'personal',
-    icon: 'material-symbols:lock-outline',
-  },
-  {
     label: 'Foyer',
     value: 'shared',
     icon: 'material-symbols:home-outline-rounded',
+  },
+  {
+    label: 'Privées',
+    value: 'personal',
+    icon: 'material-symbols:lock-outline',
   },
 ]
 

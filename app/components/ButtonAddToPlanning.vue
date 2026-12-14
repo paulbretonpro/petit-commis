@@ -8,6 +8,7 @@ import type { RadioGroupItem } from '@nuxt/ui'
 import type { IPlanning } from '~~/server/api/planning/type'
 import {
   HOUSEHOLD_SPACE_LABELS,
+  HOUSEHOLD_SPACES,
   type THouseholdSpace,
 } from '~~/shared/utils/household-space'
 
@@ -51,7 +52,7 @@ const canUseShared = computed(
 const targetSpace = ref<THouseholdSpace>('shared')
 
 const spaceItems = computed(() =>
-  (['personal', 'shared'] as const).map((value) => ({
+  HOUSEHOLD_SPACES.map((value) => ({
     label: `Planning ${HOUSEHOLD_SPACE_LABELS[value].toLowerCase()}`,
     value,
     disabled: value === 'shared' && !canUseShared.value,
