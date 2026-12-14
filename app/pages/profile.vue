@@ -16,6 +16,8 @@ const user = useSupabaseUser()
         }"
         size="xl"
       />
+      <HouseholdSettingsCard />
+
       <UCard>
         <div class="space-y-4">
           <div class="flex items-center gap-4 text-sm font-medium">

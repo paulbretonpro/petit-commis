@@ -14,7 +14,7 @@ export default defineNuxtConfig({
     '@nuxtjs/color-mode',
     '@formkit/auto-animate/nuxt',
     '@pinia/nuxt',
-    '@nuxtjs/mdc'
+    '@nuxtjs/mdc',
   ],
   css: ['~/assets/css/main.css'],
   ui: {
@@ -36,6 +36,8 @@ export default defineNuxtConfig({
       callback: '/confirm',
       include: undefined,
       exclude: ['/'],
+      // A join link opened signed out comes back after the login
+      saveRedirectToCookie: true,
     },
   },
   imports: {
@@ -48,8 +50,8 @@ export default defineNuxtConfig({
         '@nuxt/ui > prosemirror-transform',
         '@nuxt/ui > prosemirror-model',
         '@nuxt/ui > prosemirror-view',
-        '@nuxt/ui > prosemirror-gapcursor'
-      ]
-    }
-  }
+        '@nuxt/ui > prosemirror-gapcursor',
+      ],
+    },
+  },
 })

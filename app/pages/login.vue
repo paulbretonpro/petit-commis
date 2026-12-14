@@ -68,7 +68,8 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
       color: 'error',
     })
   } else {
-    navigateTo('/home')
+    // Back to the page that asked for the login (a household join link)
+    navigateTo(useSupabaseCookieRedirect().pluck() || '/home')
   }
 }
 </script>
