@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.12 (cd3cf9e)"
+    PostgrestVersion: '12.2.12 (cd3cf9e)'
   }
   public: {
     Tables: {
@@ -29,32 +29,88 @@ export type Database = {
         }
         Relationships: []
       }
+      household_invites: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          household_id: string
+          id: string
+          revoked_at: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          expires_at: string
+          household_id: string
+          id?: string
+          revoked_at?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          household_id?: string
+          id?: string
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'household_invites_household_id_fkey'
+            columns: ['household_id']
+            isOneToOne: false
+            referencedRelation: 'households'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      household_join_attempts: {
+        Row: {
+          attempted_at: string
+          id: number
+          user_id: string
+        }
+        Insert: {
+          attempted_at?: string
+          id?: number
+          user_id: string
+        }
+        Update: {
+          attempted_at?: string
+          id?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       household_members: {
         Row: {
           household_id: string
           joined_at: string
-          role: Database["public"]["Enums"]["HouseholdRole"]
+          role: Database['public']['Enums']['HouseholdRole']
           user_id: string
         }
         Insert: {
           household_id: string
           joined_at?: string
-          role?: Database["public"]["Enums"]["HouseholdRole"]
+          role?: Database['public']['Enums']['HouseholdRole']
           user_id: string
         }
         Update: {
           household_id?: string
           joined_at?: string
-          role?: Database["public"]["Enums"]["HouseholdRole"]
+          role?: Database['public']['Enums']['HouseholdRole']
           user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "household_members_household_id_fkey"
-            columns: ["household_id"]
+            foreignKeyName: 'household_members_household_id_fkey'
+            columns: ['household_id']
             isOneToOne: false
-            referencedRelation: "households"
-            referencedColumns: ["id"]
+            referencedRelation: 'households'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -63,21 +119,18 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
-          kind: Database["public"]["Enums"]["HouseholdKind"]
           name: string
         }
         Insert: {
           created_at?: string
           created_by?: string | null
           id?: string
-          kind: Database["public"]["Enums"]["HouseholdKind"]
           name: string
         }
         Update: {
           created_at?: string
           created_by?: string | null
           id?: string
-          kind?: Database["public"]["Enums"]["HouseholdKind"]
           name?: string
         }
         Relationships: []
@@ -102,34 +155,34 @@ export type Database = {
           ingredient_id: number
           quantity: string
           recipe_id: number
-          unit: Database["public"]["Enums"]["IngredientUnit"] | null
+          unit: Database['public']['Enums']['IngredientUnit'] | null
         }
         Insert: {
           ingredient_id: number
           quantity: string
           recipe_id: number
-          unit?: Database["public"]["Enums"]["IngredientUnit"] | null
+          unit?: Database['public']['Enums']['IngredientUnit'] | null
         }
         Update: {
           ingredient_id?: number
           quantity?: string
           recipe_id?: number
-          unit?: Database["public"]["Enums"]["IngredientUnit"] | null
+          unit?: Database['public']['Enums']['IngredientUnit'] | null
         }
         Relationships: [
           {
-            foreignKeyName: "ingredients_recipes_ingredient_id_fkey"
-            columns: ["ingredient_id"]
+            foreignKeyName: 'ingredients_recipes_ingredient_id_fkey'
+            columns: ['ingredient_id']
             isOneToOne: false
-            referencedRelation: "ingredients"
-            referencedColumns: ["id"]
+            referencedRelation: 'ingredients'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "ingredients_recipes_recipe_id_fkey"
-            columns: ["recipe_id"]
+            foreignKeyName: 'ingredients_recipes_recipe_id_fkey'
+            columns: ['recipe_id']
             isOneToOne: false
-            referencedRelation: "recipes"
-            referencedColumns: ["id"]
+            referencedRelation: 'recipes'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -163,11 +216,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "planning_recipe_id_fkey"
-            columns: ["recipe_id"]
+            foreignKeyName: 'planning_recipe_id_fkey'
+            columns: ['recipe_id']
             isOneToOne: false
-            referencedRelation: "recipes"
-            referencedColumns: ["id"]
+            referencedRelation: 'recipes'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -181,7 +234,7 @@ export type Database = {
           has_image: boolean
           image_path: string | null
           id: number
-          meal_type: Database["public"]["Enums"]["MealType"] | null
+          meal_type: Database['public']['Enums']['MealType'] | null
           name: string
           nb_persons: number
           owner_id: string | null
@@ -195,7 +248,7 @@ export type Database = {
           has_image?: boolean
           image_path?: string | null
           id?: number
-          meal_type?: Database["public"]["Enums"]["MealType"] | null
+          meal_type?: Database['public']['Enums']['MealType'] | null
           name: string
           nb_persons: number
           owner_id?: string | null
@@ -209,18 +262,18 @@ export type Database = {
           has_image?: boolean
           image_path?: string | null
           id?: number
-          meal_type?: Database["public"]["Enums"]["MealType"] | null
+          meal_type?: Database['public']['Enums']['MealType'] | null
           name?: string
           nb_persons?: number
           owner_id?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "recipes_category_id_fkey"
-            columns: ["category_id"]
+            foreignKeyName: 'recipes_category_id_fkey'
+            columns: ['category_id']
             isOneToOne: false
-            referencedRelation: "categories"
-            referencedColumns: ["id"]
+            referencedRelation: 'categories'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -275,18 +328,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "shopping_list_recipe_ingredient_id_fkey"
-            columns: ["ingredient_id"]
+            foreignKeyName: 'shopping_list_recipe_ingredient_id_fkey'
+            columns: ['ingredient_id']
             isOneToOne: false
-            referencedRelation: "ingredients"
-            referencedColumns: ["id"]
+            referencedRelation: 'ingredients'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "shopping_list_recipe_shopping_list_id_fkey"
-            columns: ["shopping_list_id"]
+            foreignKeyName: 'shopping_list_recipe_shopping_list_id_fkey'
+            columns: ['shopping_list_id']
             isOneToOne: false
-            referencedRelation: "shopping_list"
-            referencedColumns: ["id"]
+            referencedRelation: 'shopping_list'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -311,11 +364,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "steps_recipes_recipe_id_fkey"
-            columns: ["recipe_id"]
+            foreignKeyName: 'steps_recipes_recipe_id_fkey'
+            columns: ['recipe_id']
             isOneToOne: false
-            referencedRelation: "recipes"
-            referencedColumns: ["id"]
+            referencedRelation: 'recipes'
+            referencedColumns: ['id']
           },
         ]
       }
@@ -356,6 +409,14 @@ export type Database = {
         Args: { p_household_id: string; p_recipe_id: number }
         Returns: boolean
       }
+      create_household_invite: {
+        Args: never
+        Returns: {
+          code: string
+          expires_at: string
+        }[]
+      }
+      current_household_id: { Args: never; Returns: string }
       generate_and_insert_shopping_list: {
         Args: { p_dates: string[]; p_household_id: string }
         Returns: number
@@ -371,27 +432,52 @@ export type Database = {
           recipe_name: string
         }[]
       }
+      household_member_profiles: {
+        Args: never
+        Returns: {
+          email: string
+          joined_at: string
+          role: Database['public']['Enums']['HouseholdRole']
+          user_id: string
+        }[]
+      }
       is_household_member: {
         Args: { p_household_id: string }
         Returns: boolean
       }
-      personal_household_id: { Args: never; Returns: string }
+      join_household: {
+        Args: { p_code: string }
+        Returns: {
+          household_id: string | null
+          status: string
+        }[]
+      }
+      leave_household: { Args: never; Returns: string }
+      preview_household_invite: {
+        Args: { p_code: string }
+        Returns: {
+          household_name: string | null
+          member_count: number | null
+          member_labels: string[] | null
+          status: string
+        }[]
+      }
       recipe_id_from_image_path: { Args: { p_name: string }; Returns: number }
-      shared_household_id: { Args: never; Returns: string }
+      rename_household: { Args: { p_name: string }; Returns: undefined }
+      revoke_household_invite: { Args: never; Returns: undefined }
     }
     Enums: {
-      HouseholdKind: "personal" | "shared"
-      HouseholdRole: "owner" | "member"
+      HouseholdRole: 'owner' | 'member'
       IngredientUnit:
-        | "cl"
-        | "kg"
-        | "g"
-        | "c.a.s"
-        | "c.a.c"
-        | "l"
-        | "ml"
-        | "sachet"
-      MealType: "lunch" | "dinner" | "both"
+        | 'cl'
+        | 'kg'
+        | 'g'
+        | 'c.a.s'
+        | 'c.a.c'
+        | 'l'
+        | 'ml'
+        | 'sachet'
+      MealType: 'lunch' | 'dinner' | 'both'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -399,33 +485,33 @@ export type Database = {
   }
 }
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] &
+        DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] &
+        DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R
       }
       ? R
@@ -434,23 +520,23 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
+    | keyof DefaultSchema['Tables']
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
         Insert: infer I
       }
       ? I
@@ -459,23 +545,23 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
+    | keyof DefaultSchema['Tables']
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
         Update: infer U
       }
       ? U
@@ -484,45 +570,44 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
+    | keyof DefaultSchema['Enums']
     | { schema: keyof DatabaseWithoutInternals },
   EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
     : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
+    | keyof DefaultSchema['CompositeTypes']
     | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
   public: {
     Enums: {
-      HouseholdKind: ["personal", "shared"],
-      HouseholdRole: ["owner", "member"],
-      IngredientUnit: ["cl", "kg", "g", "c.a.s", "c.a.c", "l", "ml", "sachet"],
-      MealType: ["lunch", "dinner", "both"],
+      HouseholdRole: ['owner', 'member'],
+      IngredientUnit: ['cl', 'kg', 'g', 'c.a.s', 'c.a.c', 'l', 'ml', 'sachet'],
+      MealType: ['lunch', 'dinner', 'both'],
     },
   },
 } as const

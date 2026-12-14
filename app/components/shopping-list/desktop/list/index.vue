@@ -1,12 +1,9 @@
 <script setup lang="ts">
-const { currentSpace } = useHouseholdSpace()
-
 const { data, pending, error, refresh } = useFetch<
   { id: number; createdAt: string }[]
 >('/api/shopping-list', {
   default: () => [],
   key: 'shopping-list',
-  query: { space: currentSpace },
 })
 </script>
 

@@ -1,7 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
-import { getUserHouseholds } from '~~/server/functions/household'
+import { getUserHousehold } from '~~/server/functions/household'
 import { getDeletableRecipe } from '~~/server/functions/recipe-delete'
 import { BucketStorage, TableEnum } from '~~/shared/types/database-type'
 import {
@@ -22,9 +22,9 @@ export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
   const recipeId = getRequiredUrlParams(event)
   const user = await getUser(event)
-  const households = await getUserHouseholds(client)
+  const household = await getUserHousehold(client)
 
-  const recipe = await getDeletableRecipe(client, recipeId, user, households)
+  const recipe = await getDeletableRecipe(client, recipeId, user, household)
 
   const imagePath = resolveRecipeImagePath(
     { id: recipe.id, imagePath: recipe.image_path, hasImage: recipe.has_image },
@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
     .from(TableEnum.RECIPES)
     .delete()
     .eq('id', recipeId)
-    .in('household_id', households.ids)
+    .eq('household_id', household.id)
     .select('id')
 
   if (error || !deleted?.length) {

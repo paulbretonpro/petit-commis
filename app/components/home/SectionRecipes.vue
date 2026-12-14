@@ -47,11 +47,7 @@ const emit = defineEmits(['open-recipe'])
         description="Vos recettes préférées apparaîtront ici."
         class="rounded-xl ring ring-default"
       >
-        <UButton
-          to="/recipes"
-          label="Parcourir les recettes"
-          variant="soft"
-        />
+        <UButton to="/recipes" label="Parcourir les recettes" variant="soft" />
       </SharedEmptyState>
 
       <UCarousel

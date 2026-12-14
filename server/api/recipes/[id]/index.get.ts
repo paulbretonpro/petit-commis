@@ -2,7 +2,7 @@ import { serverSupabaseClient } from '#supabase/server'
 import useChangeCaseObject from '~/composables/useChangeCaseObject'
 import type { Database } from '~~/database.types'
 import { getRequiredUrlParams, getUser } from '~~/server/functions/check-params'
-import { getUserHouseholds } from '~~/server/functions/household'
+import { getUserHousehold } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 
 export default defineEventHandler(async (event) => {
@@ -11,13 +11,13 @@ export default defineEventHandler(async (event) => {
   // Récupération de l'id de la recette dans l'url
   const recipeId = getRequiredUrlParams(event)
 
-  // Utilisateur connecté et espaces récupérés en parallèle
-  const [, households] = await Promise.all([
+  // Utilisateur connecté et foyer récupérés en parallèle
+  const [, household] = await Promise.all([
     getUser(event),
-    getUserHouseholds(client),
+    getUserHousehold(client),
   ])
 
-  // Vérification que la recette appartient à un espace de l'utilisateur
+  // Vérification que la recette appartient à au foyer de l'utilisateur
   const { data: recipe, error } = await client
     .from(TableEnum.RECIPES)
     .select(
@@ -33,7 +33,7 @@ export default defineEventHandler(async (event) => {
       steps:steps_recipes(id, step)
     `
     )
-    .in('household_id', households.ids)
+    .eq('household_id', household.id)
     .eq('id', recipeId)
     .single()
 

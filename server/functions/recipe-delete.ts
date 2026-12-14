@@ -1,26 +1,26 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import type { Database } from '~~/database.types'
-import type { IUserHouseholds } from '~~/server/functions/household'
+import type { IUserHousehold } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 
 /**
  * Recipe the signed-in user is allowed to delete.
  *
- * A personal recipe can be deleted by its owner. A recipe shared with the
- * household can only be deleted by its author, like taking it back from the
- * household: other members would lose it from their list and planning.
+ * Alone in their household, a user can delete any of its recipes. In a
+ * household of several members, only the author can: the others would lose
+ * it from their list and planning.
  */
 export const getDeletableRecipe = async (
   client: SupabaseClient<Database>,
   recipeId: number,
   user: User,
-  households: IUserHouseholds
+  household: IUserHousehold
 ) => {
   const { data: recipe, error } = await client
     .from(TableEnum.RECIPES)
     .select('id, name, owner_id, household_id, image_path, has_image')
     .eq('id', recipeId)
-    .in('household_id', households.ids)
+    .eq('household_id', household.id)
     .maybeSingle()
 
   if (error) throw error
@@ -29,10 +29,7 @@ export const getDeletableRecipe = async (
     throw createError({ statusCode: 404, statusMessage: 'Recette introuvable' })
   }
 
-  if (
-    recipe.household_id !== households.personal &&
-    recipe.owner_id !== user.id
-  ) {
+  if (household.memberIds.length > 1 && recipe.owner_id !== user.id) {
     throw createError({
       statusCode: 403,
       statusMessage:
