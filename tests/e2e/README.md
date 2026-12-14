@@ -27,6 +27,7 @@ npm run test:e2e
 - `shopping-list.spec.ts`: tick and remove an ingredient
 - `household-rls.spec.ts`: another account cannot read or plan a recipe of a household it is not in
 - `household-shared.spec.ts`: household recipes and planning shared between members, one meal per slot, only the author deletes
+- `household-invites.spec.ts`: join a household with an invitation code (data moves along), expired codes, attempt limit, members of a shared household cannot join another
 
 The main test users are created by `global-setup.ts`; tests that change the planning or households create a user of their own (`createTestUser`), and every `e2e-*` user is wiped at the next run; recipes with ingredients are
 inserted with the service role (`support/supabase.ts`) because the form has no

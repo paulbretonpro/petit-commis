@@ -1,5 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '~~/database.types'
+import {
+  HOUSEHOLD_INVITE_MESSAGES,
+  type THouseholdInviteStatus,
+} from '~~/shared/utils/household-invite'
 
 export interface IUserHousehold {
   id: string
@@ -36,4 +40,27 @@ export const getUserHousehold = async (
     name: data.name,
     memberIds: data.members.map((member) => member.user_id),
   }
+}
+
+const INVITE_ERROR_CODES: Record<
+  Exclude<THouseholdInviteStatus, 'ok' | 'joined'>,
+  number
+> = {
+  invalid: 404,
+  rate_limited: 429,
+  already_member: 409,
+  not_alone: 409,
+  full: 409,
+}
+
+/** Throws the HTTP error of a failed invitation status */
+export const throwInviteError = (status: string): never => {
+  const known = status in INVITE_ERROR_CODES
+  const key = (known ? status : 'invalid') as keyof typeof INVITE_ERROR_CODES
+
+  throw createError({
+    statusCode: INVITE_ERROR_CODES[key],
+    statusMessage: HOUSEHOLD_INVITE_MESSAGES[key],
+    data: { status: key },
+  })
 }
