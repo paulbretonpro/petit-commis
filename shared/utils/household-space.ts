@@ -7,8 +7,15 @@ export const HOUSEHOLD_SPACES = ['personal', 'shared'] as const
 
 export type THouseholdSpace = (typeof HOUSEHOLD_SPACES)[number]
 
-/** Cookie holding the space picked in the app (read by the API too). */
-export const HOUSEHOLD_SPACE_COOKIE = 'pc-space'
+/**
+ * Cookie holding the space picked in the app (read by the API too).
+ * Renamed from `pc-space`, which stored the old "Perso" default for everyone:
+ * the new name lets every user start on the household again.
+ */
+export const HOUSEHOLD_SPACE_COOKIE = 'pc-household-space'
+
+/** Space used until the user picks one: the household comes first */
+export const DEFAULT_HOUSEHOLD_SPACE: THouseholdSpace = 'shared'
 
 export const HOUSEHOLD_SPACE_LABELS: Record<THouseholdSpace, string> = {
   personal: 'Perso',

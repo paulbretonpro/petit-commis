@@ -1,4 +1,5 @@
 import {
+  DEFAULT_HOUSEHOLD_SPACE,
   HOUSEHOLD_SPACE_COOKIE,
   type THouseholdSpace,
 } from '~~/shared/utils/household-space'
@@ -13,14 +14,19 @@ interface IHouseholds {
  * a cookie so it survives a reload.
  */
 export default function () {
-  const cookie = useCookie<THouseholdSpace>(HOUSEHOLD_SPACE_COOKIE, {
-    default: () => 'personal',
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: 'lax',
-  })
+  // No `default`: the cookie only stores a space the user actually picked
+  const cookie = useCookie<THouseholdSpace | undefined>(
+    HOUSEHOLD_SPACE_COOKIE,
+    {
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: 'lax',
+    }
+  )
 
   const space = useState<THouseholdSpace>('household-space', () =>
-    cookie.value === 'shared' ? 'shared' : 'personal'
+    cookie.value === 'personal' || cookie.value === 'shared'
+      ? cookie.value
+      : DEFAULT_HOUSEHOLD_SPACE
   )
 
   const households = useState<IHouseholds | null>('households', () => null)

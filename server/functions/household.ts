@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { H3Event } from 'h3'
 import type { Database } from '~~/database.types'
 import {
+  DEFAULT_HOUSEHOLD_SPACE,
   HOUSEHOLD_SPACE_COOKIE,
   HOUSEHOLD_SPACES,
   type THouseholdSpace,
@@ -50,7 +51,7 @@ const isSpace = (value: unknown): value is THouseholdSpace =>
 
 /**
  * Space asked for by the request: an explicit value first, otherwise the
- * space picked in the app (cookie), otherwise the personal space.
+ * space picked in the app (cookie), otherwise the household.
  */
 export const getRequestedSpace = (
   event: H3Event,
@@ -59,7 +60,7 @@ export const getRequestedSpace = (
   if (isSpace(explicit)) return explicit
 
   const cookie = getCookie(event, HOUSEHOLD_SPACE_COOKIE)
-  return isSpace(cookie) ? cookie : 'personal'
+  return isSpace(cookie) ? cookie : DEFAULT_HOUSEHOLD_SPACE
 }
 
 /**
