@@ -46,6 +46,23 @@ const schema = z.object({
 
 type Schema = z.output<typeof schema>
 
+// Supabase Auth error codes the user can do something about
+const signUpErrorMessage = (code?: string) => {
+  switch (code) {
+    case 'over_email_send_rate_limit':
+      return "Trop d'inscriptions en ce moment, réessayez dans une heure."
+    case 'email_address_invalid':
+    case 'email_address_not_authorized':
+      return "Impossible d'envoyer l'email de confirmation à cette adresse."
+    case 'weak_password':
+      return 'Mot de passe trop faible, choisissez-en un plus long.'
+    case 'signup_disabled':
+      return 'Les inscriptions sont fermées pour le moment.'
+    default:
+      return 'Impossible de créer le compte, réessayez plus tard.'
+  }
+}
+
 const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
   loading.value = true
 
@@ -74,7 +91,7 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
   if (error) {
     toast.add({
       title: 'Échec',
-      description: 'Impossible de créer le compte, réessayez plus tard.',
+      description: signUpErrorMessage(error.code),
       color: 'error',
     })
     return
