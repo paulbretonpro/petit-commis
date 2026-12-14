@@ -29,6 +29,62 @@ export type Database = {
         }
         Relationships: []
       }
+      household_invites: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          household_id: string
+          id: string
+          revoked_at: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          expires_at: string
+          household_id: string
+          id?: string
+          revoked_at?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          household_id?: string
+          id?: string
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'household_invites_household_id_fkey'
+            columns: ['household_id']
+            isOneToOne: false
+            referencedRelation: 'households'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      household_join_attempts: {
+        Row: {
+          attempted_at: string
+          id: number
+          user_id: string
+        }
+        Insert: {
+          attempted_at?: string
+          id?: number
+          user_id: string
+        }
+        Update: {
+          attempted_at?: string
+          id?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       household_members: {
         Row: {
           household_id: string
@@ -353,6 +409,13 @@ export type Database = {
         Args: { p_household_id: string; p_recipe_id: number }
         Returns: boolean
       }
+      create_household_invite: {
+        Args: never
+        Returns: {
+          code: string
+          expires_at: string
+        }[]
+      }
       current_household_id: { Args: never; Returns: string }
       generate_and_insert_shopping_list: {
         Args: { p_dates: string[]; p_household_id: string }
@@ -373,7 +436,24 @@ export type Database = {
         Args: { p_household_id: string }
         Returns: boolean
       }
+      join_household: {
+        Args: { p_code: string }
+        Returns: {
+          household_id: string | null
+          status: string
+        }[]
+      }
+      preview_household_invite: {
+        Args: { p_code: string }
+        Returns: {
+          household_name: string | null
+          member_count: number | null
+          member_labels: string[] | null
+          status: string
+        }[]
+      }
       recipe_id_from_image_path: { Args: { p_name: string }; Returns: number }
+      revoke_household_invite: { Args: never; Returns: undefined }
     }
     Enums: {
       HouseholdRole: 'owner' | 'member'
