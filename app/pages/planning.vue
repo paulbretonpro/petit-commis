@@ -6,12 +6,6 @@ const { isEditMode, nbSelectedDays, selectedDay } = storeToRefs(
   useShoppingListStore()
 )
 
-const boutonLabel = computed(() => {
-  return nbSelectedDays.value > 0
-    ? `Terminer (${nbSelectedDays.value})`
-    : 'Terminer'
-})
-
 const handleCancel = () => {
   selectedDay.value = []
   isEditMode.value = false
@@ -64,33 +58,16 @@ const handleSubmit = async () => {
 
 <template>
   <div class="space-y-4">
-    <PageHeader title="Planning">
-      <div class="flex gap-4 justify-end items-center">
-        <HouseholdSpaceSwitch />
-        <UButton
-          v-if="!isEditMode"
-          variant="soft"
-          color="neutral"
-          label="Créer"
-          icon="material-symbols:add-rounded"
-          @click="
-            () => {
-              isEditMode = true
-            }
-          "
-        />
-
-        <template v-if="isEditMode">
-          <UButton variant="ghost" @click="handleCancel">Annuler</UButton>
-          <UButton
-            :label="boutonLabel"
-            :loading="submitting"
-            @click="handleSubmit"
-          />
-        </template>
-      </div>
-    </PageHeader>
+    <PageHeader title="Planning" />
     <LazyPlanningMobile v-if="isMobile" />
     <LazyPlanningDesktop v-else :edit-mode="isEditMode" />
+
+    <!-- Room for the fixed footer so it never hides the last day -->
+    <div v-if="isMobile" class="h-12" aria-hidden="true" />
+    <PlanningFooterActions
+      :submitting
+      @cancel="handleCancel"
+      @submit="handleSubmit"
+    />
   </div>
 </template>
