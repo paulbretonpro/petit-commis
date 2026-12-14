@@ -9,8 +9,6 @@ definePageMeta({
 const toast = useToast()
 const { auth } = useSupabaseClient()
 
-const { isMobile } = useDevice()
-
 const loading = ref(false)
 
 const fields: AuthFormField[] = [
@@ -19,35 +17,26 @@ const fields: AuthFormField[] = [
     type: 'email',
     label: 'Email',
     placeholder: 'jean.dupont@gmail.com',
+    autocomplete: 'email',
+    size: 'xl',
     required: true,
   },
   {
     name: 'password',
-    label: 'Password',
+    label: 'Mot de passe',
     type: 'password',
     placeholder: '••••••••',
+    autocomplete: 'current-password',
+    size: 'xl',
     required: true,
   },
 ]
 
-const providers = [
-  {
-    label: 'Google',
-    icon: 'i-simple-icons-google',
-    disabled: true,
-    onClick: () => {
-      toast.add({ title: 'Google', description: 'Login with Google' })
-    },
-  },
-]
-
 const schema = z.object({
-  email: z.string({
-    required_error: 'Champ requis.',
-  }),
-  password: z.string({
-    required_error: 'Champ requis.',
-  }),
+  email: z
+    .string({ required_error: 'Champ requis.' })
+    .email('Adresse email invalide.'),
+  password: z.string({ required_error: 'Champ requis.' }),
 })
 
 type Schema = z.output<typeof schema>
@@ -55,13 +44,11 @@ type Schema = z.output<typeof schema>
 const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
   loading.value = true
 
-  const user = await auth.signInWithPassword({
-    ...payload.data,
-  })
+  const { error } = await auth.signInWithPassword({ ...payload.data })
 
   loading.value = false
 
-  if (user.error) {
+  if (error) {
     toast.add({
       title: 'Échec',
       description: 'Votre email ou votre mot de passe est incorrect',
@@ -75,24 +62,32 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
 </script>
 
 <template>
-  <div class="flex flex-col items-center justify-center gap-4 md:p-4 h-full">
-    <UPageCard class="w-full max-w-md" :variant="isMobile ? 'outline' : 'soft'">
-      <UAuthForm
-        title="Petit commis"
-        description="Entrez vos identifiants pour accéder à votre compte."
-        icon="material-symbols:chef-hat-outline-rounded"
-        :schema
-        :fields
-        :providers
-        :submit="{
-          label: loading ? 'Connexion ...' : 'Se connecter',
-          icon: loading
-            ? undefined
-            : 'material-symbols:lock-open-outline-rounded',
-          loading,
-        }"
-        @submit="onSubmit"
+  <AuthShell
+    title="Bon retour en cuisine"
+    description="Connectez-vous pour retrouver vos recettes et votre planning."
+  >
+    <UAuthForm
+      :schema
+      :fields
+      :submit="{
+        label: loading ? 'Connexion…' : 'Se connecter',
+        size: 'xl',
+        loading,
+      }"
+      @submit="onSubmit"
+    />
+
+    <div class="space-y-4">
+      <USeparator label="Nouveau sur Petit commis ?" />
+      <UButton
+        to="/signup"
+        label="Créer un compte"
+        icon="material-symbols:person-add-outline-rounded"
+        color="neutral"
+        variant="outline"
+        size="xl"
+        block
       />
-    </UPageCard>
-  </div>
+    </div>
+  </AuthShell>
 </template>
