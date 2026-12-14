@@ -69,7 +69,7 @@ test('le lien du QR code ramène sur la page après la connexion', async ({
   await expect(page).toHaveURL(/\/login/)
 
   await page.getByLabel('Email').fill(joiner.email)
-  await page.getByLabel('Password').fill(joiner.password)
+  await page.getByLabel('Mot de passe', { exact: true }).fill(joiner.password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
 
   await expect(page).toHaveURL(/\/foyer\/rejoindre\?code=/)

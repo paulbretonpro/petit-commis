@@ -27,6 +27,7 @@ export default defineNuxtConfig({
     '/home': { ssr: false },
     '/': { prerender: true },
     '/login': { prerender: true },
+    '/signup': { prerender: true },
     '/confirm': { prerender: true },
   },
   supabase: {
@@ -35,7 +36,7 @@ export default defineNuxtConfig({
       login: '/login',
       callback: '/confirm',
       include: undefined,
-      exclude: ['/'],
+      exclude: ['/', '/signup'],
       // A join link opened signed out comes back after the login
       saveRedirectToCookie: true,
     },
