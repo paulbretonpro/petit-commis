@@ -72,7 +72,9 @@ test.describe('connexion', () => {
     await page.getByRole('button', { name: 'Créer mon compte' }).click()
 
     await expect(
-      page.getByText('Un compte existe déjà avec cet email. Connectez-vous.')
+      page.getByText('Un compte existe déjà avec cet email. Connectez-vous.', {
+        exact: true,
+      })
     ).toBeVisible()
     await expect(page).toHaveURL(/\/signup$/)
   })
