@@ -1,0 +1,30 @@
+name: Setup dependencies
+description: Node 22 and node_modules, restored from the cache when package-lock.json is unchanged
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    # Caching node_modules itself (not only ~/.npm) skips `npm ci` entirely
+    # on a hit. The Supabase CLI binary lives in node_modules too.
+    - name: Restore node_modules
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json') }}
+
+    - name: Install dependencies
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci
+
+    # `npm ci` runs `nuxt prepare` as postinstall; a cache hit skips it, and
+    # lint, typecheck and build need the generated .nuxt folder
+    - name: Prepare Nuxt
+      if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: npx nuxt prepare

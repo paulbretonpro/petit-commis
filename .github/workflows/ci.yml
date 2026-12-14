@@ -14,51 +14,99 @@ permissions:
   contents: read
 
 jobs:
-  checks:
-    name: Lint & typecheck
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup-deps
       - run: npm run lint
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-deps
       - run: npm run typecheck
 
   e2e:
     name: Build & E2E
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      SUPABASE_START_EXCLUDE: studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
+      # The local Supabase CLI always serves these: its API URL and the demo
+      # keys signed with its default JWT secret. Knowing them up front lets
+      # the app build while Supabase starts; "Use the local Supabase keys"
+      # checks them and rebuilds if the CLI ever hands out other keys.
+      SUPABASE_URL: http://127.0.0.1:54321
+      SUPABASE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+      SUPABASE_SERVICE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-deps
+
+      # Local Supabase in Docker (migrations + seed, no production data),
+      # started in the background: it pulls images and boots Postgres while
+      # the next steps install Playwright and build the app
+      - name: Start local Supabase (background)
+        run: |
+          ( npx supabase start -x "$SUPABASE_START_EXCLUDE"; echo $? > /tmp/supabase-start.exit ) \
+            > /tmp/supabase-start.log 2>&1 &
+
+      - name: Read Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-chromium
 
-      # Local Supabase in Docker: migrations + seed, no production data
-      - name: Start local Supabase
-        run: npx supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
+      - name: Install Playwright browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
 
-      - name: Export local Supabase keys
+      # The browsers come from the cache, the system libraries do not
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Wait for local Supabase
+        run: |
+          for _ in $(seq 1 300); do
+            [ -f /tmp/supabase-start.exit ] && break
+            sleep 1
+          done
+          echo "::group::supabase start"; cat /tmp/supabase-start.log; echo "::endgroup::"
+          if [ ! -f /tmp/supabase-start.exit ]; then
+            echo "::error::Local Supabase did not start within 5 minutes"; exit 1
+          fi
+          exit "$(cat /tmp/supabase-start.exit)"
+
+      - name: Use the local Supabase keys
         run: |
           npx supabase status -o env > /tmp/supabase.env
           set -a; . /tmp/supabase.env; set +a
+          if [ "$API_URL" = "$SUPABASE_URL" ] && [ "$ANON_KEY" = "$SUPABASE_KEY" ] && [ "$SERVICE_ROLE_KEY" = "$SUPABASE_SERVICE_KEY" ]; then
+            echo "The build already uses the local Supabase keys"
+            exit 0
+          fi
+          echo "::warning::The local Supabase keys changed: update them in .github/workflows/ci.yml. Rebuilding with the real keys."
           {
             echo "SUPABASE_URL=$API_URL"
             echo "SUPABASE_KEY=$ANON_KEY"
             echo "SUPABASE_SERVICE_KEY=$SERVICE_ROLE_KEY"
           } >> "$GITHUB_ENV"
-
-      - name: Build
-        run: npm run build
-
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+          SUPABASE_URL="$API_URL" SUPABASE_KEY="$ANON_KEY" SUPABASE_SERVICE_KEY="$SERVICE_ROLE_KEY" npm run build
 
       - name: Run E2E tests
         run: npm run test:e2e
