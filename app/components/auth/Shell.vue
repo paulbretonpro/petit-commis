@@ -32,18 +32,11 @@ defineProps<{
       class="flex min-h-dvh flex-col px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:justify-center lg:px-12"
     >
       <div class="mx-auto w-full max-w-sm space-y-8">
-        <div class="space-y-6 text-center">
-          <UIcon
-            name="material-symbols:chef-hat-outline-rounded"
-            class="size-10 text-primary"
-          />
-
-          <div class="space-y-1">
-            <h1 class="text-2xl font-semibold text-highlighted">
-              {{ title }}
-            </h1>
-            <p v-if="description" class="text-muted">{{ description }}</p>
-          </div>
+        <div class="space-y-1 text-center">
+          <h1 class="text-2xl font-semibold text-highlighted">
+            {{ title }}
+          </h1>
+          <p v-if="description" class="text-muted">{{ description }}</p>
         </div>
 
         <slot />
