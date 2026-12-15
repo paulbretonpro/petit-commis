@@ -57,7 +57,7 @@ const handleSubmit = async () => {
 <template>
   <div class="space-y-4">
     <PageHeader title="Planning" />
-    <LazyPlanningMobile v-if="isMobile" />
+    <LazyPlanningMobile v-if="isMobile" :edit-mode="isEditMode" />
     <LazyPlanningDesktop v-else :edit-mode="isEditMode" />
 
     <!-- Room for the fixed footer so it never hides the last day -->

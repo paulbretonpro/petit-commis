@@ -4,6 +4,12 @@ import type { Ref } from 'vue'
 import type { IPlanning } from '~~/server/api/planning/type'
 import { subtractDays, addDays } from '~/utils/date-helper'
 
+defineProps<{
+  editMode: boolean
+}>()
+
+const { dayIsSelected, handleSelectDaysToShoppingList } = useShoppingListStore()
+
 const currentWeekDate = ref(startOfWeek(today())) as Ref<CalendarDate>
 const openEditDay = ref(false)
 const selectedDay = ref<CalendarDate>()
@@ -127,7 +133,16 @@ const setRecipeDay = (day: CalendarDate) => {
     <!-- Planning jour par jour -->
     <div v-else class="flex flex-col gap-3">
       <UAlert
-        v-if="isWeekEmpty"
+        v-if="editMode"
+        icon="material-symbols:shopping-cart-outline-rounded"
+        color="primary"
+        variant="subtle"
+        title="Choisissez les jours de la liste de courses"
+        description="Touchez un jour pour le cocher, puis appuyez sur Terminer."
+      />
+
+      <UAlert
+        v-else-if="isWeekEmpty"
         icon="material-symbols:calendar-add-on-outline-rounded"
         color="primary"
         variant="subtle"
@@ -138,11 +153,28 @@ const setRecipeDay = (day: CalendarDate) => {
       <div
         v-for="({ day, lunch, dinner }, index) in visibleWeekDays"
         :key="index"
-        class="border border-gray-200 dark:border-neutral-800 rounded-lg p-4"
-        @click="() => setRecipeDay(day)"
+        class="border rounded-lg p-4 transition-colors"
+        :class="
+          editMode && dayIsSelected(day)
+            ? 'border-primary bg-primary/5'
+            : 'border-gray-200 dark:border-neutral-800'
+        "
+        @click="
+          () =>
+            editMode ? handleSelectDaysToShoppingList(day) : setRecipeDay(day)
+        "
       >
-        <div class="text-sm font-semibold text-gray-700 flex justify-between">
-          <span>
+        <div
+          class="text-sm font-semibold text-gray-700 flex justify-between items-center gap-2"
+        >
+          <span class="flex items-center gap-2">
+            <!-- The whole card toggles the day; the checkbox only shows it -->
+            <UCheckbox
+              v-if="editMode"
+              :model-value="dayIsSelected(day)"
+              :aria-label="`Sélectionner le ${day.day}/${day.month}`"
+              @click.prevent.stop="handleSelectDaysToShoppingList(day)"
+            />
             {{
               WEEK_DAYS_LABELS[
                 (day.toDate(getLocalTimeZone()).getDay() + 6) % 7
