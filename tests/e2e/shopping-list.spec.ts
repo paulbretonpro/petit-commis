@@ -313,3 +313,54 @@ test('les coches sont enregistrées et partagées en direct', async ({
 
   await other.context().close()
 })
+
+test('terminer une liste quand tout est coché, puis la rouvrir', async ({
+  page,
+}) => {
+  const user = await createTestUser('courses-terminer')
+  const householdId = await getHouseholdId(user.id)
+  const recipe = await createRecipeWithIngredients(
+    user.id,
+    `Terminer ${Date.now()}`
+  )
+  const date = isoDate(7)
+  await planMeal({
+    userId: user.id,
+    householdId,
+    date,
+    type: 0,
+    recipeId: recipe.id,
+  })
+
+  const client = await userClient(user)
+  const { data: listId, error } = await client.rpc(
+    'generate_and_insert_shopping_list',
+    { p_household_id: householdId, p_dates: [date] }
+  )
+  expect(error).toBeNull()
+
+  await loginAs(page, user)
+  await page.goto(`/shopping-list/${listId}`)
+
+  // Not before everything is in the cart
+  const finish = page.getByRole('button', { name: 'Terminer la liste' })
+  await page.getByRole('checkbox', { name: /Pâtes/ }).check()
+  await expect(finish).toHaveCount(0)
+  await page.getByRole('checkbox', { name: /Tomate/ }).check()
+
+  await finish.click()
+
+  // Back on the lists, under « Terminées »
+  await expect(page).toHaveURL(/\/shopping-list$/)
+  const done = page.getByRole('region', { name: 'Terminées' })
+  await expect(done.getByText(/terminée le/)).toBeVisible()
+
+  await done.getByRole('link').first().click()
+  await expect(page.getByText(/^\s*Terminée le/)).toBeVisible()
+  await expect(finish).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Actions de la liste' }).click()
+  await page.getByRole('menuitem', { name: 'Rouvrir la liste' }).click()
+  await expect(page.getByText(/^\s*Créée le/)).toBeVisible()
+  await expect(finish).toBeVisible()
+})

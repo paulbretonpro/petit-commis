@@ -14,6 +14,11 @@ const props = defineProps<{
   shoppingListId: number
 }>()
 
+// Set when the list was closed with « Terminer », null while it is open
+const completedAt = defineModel<string | null>('completedAt', {
+  default: null,
+})
+
 const emit = defineEmits<{
   retry: []
   'recipes-added': []
@@ -22,19 +27,71 @@ const emit = defineEmits<{
 const addRecipesOpen = ref(false)
 const deleteOpen = ref(false)
 
-const actions = [
+const { isMobile } = useDevice()
+const toast = useToast()
+const finishing = ref(false)
+
+/** Closes the list (or reopens it), then goes back to the lists */
+const setCompleted = async (completed: boolean) => {
+  if (finishing.value) return
+  finishing.value = true
+
+  try {
+    const response = await $fetch<{ completedAt: string | null }>(
+      `/api/shopping-list/${props.shoppingListId}/complete`,
+      { method: 'PUT', body: { completed } }
+    )
+    completedAt.value = response.completedAt
+
+    if (completed) {
+      toast.add({
+        title: 'Courses terminées',
+        description: 'La liste est rangée dans vos listes terminées.',
+        color: 'success',
+        icon: 'material-symbols:check-circle-outline-rounded',
+      })
+      await navigateTo('/shopping-list')
+    }
+  } catch {
+    toast.add({
+      title: completed ? 'Liste non terminée' : 'Liste non rouverte',
+      description:
+        "Le changement n'a pas pu être enregistré. Réessayez dans un instant.",
+      color: 'error',
+    })
+  } finally {
+    finishing.value = false
+  }
+}
+
+const actions = computed(() => [
+  ...(completedAt.value
+    ? [
+        {
+          label: 'Rouvrir la liste',
+          icon: 'material-symbols:replay-rounded',
+          onSelect: () => {
+            setCompleted(false)
+          },
+        },
+      ]
+    : []),
   {
     label: 'Ajouter des recettes',
     icon: 'material-symbols:menu-book-outline-rounded',
-    onSelect: () => (addRecipesOpen.value = true),
+    onSelect: () => {
+      addRecipesOpen.value = true
+    },
   },
   {
     label: 'Supprimer cette liste',
     icon: 'material-symbols:delete-outline-rounded',
     color: 'error' as const,
-    onSelect: () => (deleteOpen.value = true),
+    onSelect: () => {
+      deleteOpen.value = true
+    },
   },
-]
+])
 
 // A line added here keeps its key once the server gives it an id, so its
 // element and its tick survive the save
@@ -42,7 +99,6 @@ const keyOf = (item: IShoppingListItem) => item.localKey ?? `item-${item.id}`
 
 const { setChecked: saveChecked, uncheckAll: saveUncheckAll } =
   useShoppingListItemStore()
-const toast = useToast()
 
 // Ticks are saved and shared with the household: shown at once, put back
 // with a retry if the server refuses
@@ -135,15 +191,25 @@ const rowClass = (row: Row) => [
 const total = computed(() => props.ingredients.length)
 const done = computed(() => total.value > 0 && toBuy.value.length === 0)
 
-const subtitle = computed(() => {
-  if (!props.createdAt) return undefined
-  const label = new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(new Date(props.createdAt))
-  return `Créée le ${label}`
+const dayFormatter = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
 })
+const subtitle = computed(() => {
+  if (completedAt.value) {
+    return `Terminée le ${dayFormatter.format(new Date(completedAt.value))}`
+  }
+  if (!props.createdAt) return undefined
+  return `Créée le ${dayFormatter.format(new Date(props.createdAt))}`
+})
+
+// Everything in the cart: the list can be closed (a button fixed to the
+// bottom of the screen on a phone, in the « Courses terminées » card on a
+// computer)
+const canFinish = computed(
+  () => done.value && !completedAt.value && !props.pending && !props.error
+)
 </script>
 
 <template>
@@ -156,7 +222,18 @@ const subtitle = computed(() => {
         >
           Liste de courses
         </h1>
-        <p v-if="subtitle" class="text-sm text-muted">{{ subtitle }}</p>
+        <p
+          v-if="subtitle"
+          class="flex items-center gap-1 text-sm"
+          :class="completedAt ? 'text-secondary font-medium' : 'text-muted'"
+        >
+          <UIcon
+            v-if="completedAt"
+            name="material-symbols:check-circle-outline-rounded"
+            class="size-4 shrink-0"
+          />
+          {{ subtitle }}
+        </p>
       </div>
       <UDropdownMenu
         v-if="!pending && !error"
@@ -285,9 +362,22 @@ const subtitle = computed(() => {
               <SharedEmptyState
                 icon="material-symbols:shopping-cart-checkout-rounded"
                 title="Courses terminées"
-                description="Tout est coché. Bon appétit !"
+                :description="
+                  completedAt
+                    ? 'Cette liste est terminée. Bon appétit !'
+                    : 'Tout est coché : vous pouvez terminer la liste.'
+                "
                 class="py-6"
-              />
+              >
+                <UButton
+                  v-if="canFinish && !isMobile"
+                  label="Terminer la liste"
+                  icon="material-symbols:check-rounded"
+                  size="lg"
+                  :loading="finishing"
+                  @click="setCompleted(true)"
+                />
+              </SharedEmptyState>
             </li>
             <li
               v-else
@@ -314,5 +404,23 @@ const subtitle = computed(() => {
         </ul>
       </div>
     </div>
+
+    <!-- Phone: the button sits at the bottom of the screen, within thumb
+         reach, with room kept so it never hides the end of the list -->
+    <template v-if="isMobile && canFinish">
+      <div class="h-16" aria-hidden="true" />
+      <div
+        class="fixed bottom-0 inset-x-0 z-40 border-t border-default bg-default/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+      >
+        <UButton
+          label="Terminer la liste"
+          icon="material-symbols:check-rounded"
+          size="lg"
+          block
+          :loading="finishing"
+          @click="setCompleted(true)"
+        />
+      </div>
+    </template>
   </div>
 </template>

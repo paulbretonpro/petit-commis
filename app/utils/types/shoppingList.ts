@@ -35,6 +35,8 @@ export interface IShoppingListMeal {
 export interface IShoppingListSummary {
   id: number
   createdAt: string
+  /** Closed with « Terminer » once everything was in the cart */
+  completedAt: string | null
   itemCount: number
   meals: Pick<IShoppingListMeal, 'date' | 'type' | 'recipeName' | 'note'>[]
 }
