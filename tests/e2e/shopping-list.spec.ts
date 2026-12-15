@@ -16,10 +16,8 @@ test('cocher et retirer un ingrédient de la liste de courses', async ({
 }) => {
   const user = await createTestUser('courses')
   const householdId = await getHouseholdId(user.id)
-  const recipe = await createRecipeWithIngredients(
-    user.id,
-    `Courses ${Date.now()}`
-  )
+  const recipeName = `Courses ${Date.now()}`
+  const recipe = await createRecipeWithIngredients(user.id, recipeName)
   const date = isoDate(2)
   await planMeal({
     userId: user.id,
@@ -44,6 +42,14 @@ test('cocher et retirer un ingrédient de la liste de courses', async ({
   await expect(
     page.getByRole('checkbox', { name: /500\s*g\s*Pâtes/ })
   ).toBeVisible()
+
+  // The meals the list was built from, above the list
+  const meals = page.getByRole('region', { name: 'Repas de cette liste' })
+  await expect(meals.getByRole('link', { name: recipeName })).toHaveAttribute(
+    'href',
+    `/recipes/${recipe.id}`
+  )
+
   const tomato = page.getByRole('checkbox', { name: /Tomate/ })
   await tomato.check()
   await expect(tomato).toBeChecked()

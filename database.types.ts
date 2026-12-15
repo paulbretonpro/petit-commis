@@ -298,6 +298,54 @@ export type Database = {
         }
         Relationships: []
       }
+      shopping_list_meal: {
+        Row: {
+          created_at: string
+          date: string
+          id: number
+          note: string | null
+          recipe_id: number | null
+          recipe_name: string | null
+          shopping_list_id: number
+          type: number
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          id?: number
+          note?: string | null
+          recipe_id?: number | null
+          recipe_name?: string | null
+          shopping_list_id: number
+          type: number
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: number
+          note?: string | null
+          recipe_id?: number | null
+          recipe_name?: string | null
+          shopping_list_id?: number
+          type?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'shopping_list_meal_recipe_id_fkey'
+            columns: ['recipe_id']
+            isOneToOne: false
+            referencedRelation: 'recipes'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'shopping_list_meal_shopping_list_id_fkey'
+            columns: ['shopping_list_id']
+            isOneToOne: false
+            referencedRelation: 'shopping_list'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       shopping_list_recipe: {
         Row: {
           created_at: string

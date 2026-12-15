@@ -24,7 +24,7 @@ npm run test:e2e
 - `recipes-manage.spec.ts`: search by name, edit, delete a planned recipe
 - `planning.spec.ts`: add a recipe to the planning, then build a shopping list
 - `planning-edit.spec.ts`: add a note, remove a meal, today's menu on the home page
-- `shopping-list.spec.ts`: tick and remove an ingredient
+- `shopping-list.spec.ts`: meals card above the list, tick and remove an ingredient
 - `household-rls.spec.ts`: another account cannot read or plan a recipe of a household it is not in
 - `household-shared.spec.ts`: household recipes and planning shared between members, one meal per slot, only the author deletes
 - `household-invites.spec.ts`: join a household with an invitation code (data moves along), expired codes, attempt limit, members of a shared household cannot join another
