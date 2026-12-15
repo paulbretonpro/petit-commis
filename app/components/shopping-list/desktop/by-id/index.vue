@@ -37,6 +37,17 @@ const toBuy = computed(() =>
 const inCart = computed(() =>
   props.ingredients.filter((item) => isChecked(item.id))
 )
+// Lines to buy, the add row, then the « Dans le panier » group
+const rows = computed(() => [
+  ...toBuy.value.map((item) => ({ key: `item-${item.id}`, item })),
+  { key: 'add', item: null },
+  ...(inCart.value.length
+    ? [
+        { key: 'cart', item: null },
+        ...inCart.value.map((item) => ({ key: `item-${item.id}`, item })),
+      ]
+    : []),
+])
 const total = computed(() => props.ingredients.length)
 const done = computed(() => total.value > 0 && toBuy.value.length === 0)
 
@@ -151,40 +162,37 @@ const subtitle = computed(() => {
               class="py-6"
             />
 
-            <ul v-auto-animate class="divide-y divide-default">
-              <ShoppingListDesktopByIdItem
-                v-for="item in toBuy"
-                :key="item.id"
-                :ingredient="item"
-                :checked="false"
-                @update:checked="setChecked(item.id, $event)"
-              />
-            </ul>
-
-            <div :class="{ 'border-t border-default': toBuy.length || done }">
-              <ShoppingListDesktopByIdAddItem />
-            </div>
-
-            <template v-if="inCart.length">
-              <div
-                class="flex items-center gap-2 px-4 py-2 bg-elevated/60 border-t border-default text-xs font-semibold uppercase tracking-wide text-muted"
-              >
-                <UIcon
-                  name="material-symbols:shopping-cart-outline-rounded"
-                  class="size-4"
-                />
-                Dans le panier · {{ inCart.length }}
-              </div>
-              <ul v-auto-animate class="divide-y divide-default">
+            <!--
+              One keyed list for both groups: a ticked line keeps its element
+              and only moves down, so focus and the check state stay with it
+            -->
+            <ul
+              v-auto-animate
+              class="divide-y divide-default"
+              :class="{ 'border-t border-default': done }"
+            >
+              <template v-for="row in rows" :key="row.key">
                 <ShoppingListDesktopByIdItem
-                  v-for="item in inCart"
-                  :key="item.id"
-                  :ingredient="item"
-                  :checked="true"
-                  @update:checked="setChecked(item.id, $event)"
+                  v-if="row.item"
+                  :ingredient="row.item"
+                  :checked="isChecked(row.item.id)"
+                  @update:checked="setChecked(row.item.id, $event)"
                 />
-              </ul>
-            </template>
+                <li v-else-if="row.key === 'add'">
+                  <ShoppingListDesktopByIdAddItem />
+                </li>
+                <li
+                  v-else
+                  class="flex items-center gap-2 px-4 py-2 bg-elevated/60 text-xs font-semibold uppercase tracking-wide text-muted"
+                >
+                  <UIcon
+                    name="material-symbols:shopping-cart-outline-rounded"
+                    class="size-4"
+                  />
+                  Dans le panier · {{ inCart.length }}
+                </li>
+              </template>
+            </ul>
           </template>
         </div>
       </div>
