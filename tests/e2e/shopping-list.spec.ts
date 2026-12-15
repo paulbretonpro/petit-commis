@@ -217,15 +217,31 @@ test('créer une liste vide puis y ajouter une recette', async ({ page }) => {
     `/recipes/${recipe.id}`
   )
 
-  // Adding it again sums the quantities instead of doubling the lines
-  await page
-    .getByRole('button', { name: 'Ajouter des recettes' })
-    .first()
-    .click()
+  // Adding it again (from the ⋮ menu) sums the quantities instead of
+  // doubling the lines
+  await page.getByRole('button', { name: 'Actions de la liste' }).click()
+  await page.getByRole('menuitem', { name: 'Ajouter des recettes' }).click()
   await dialog.getByText(recipeName, { exact: true }).click()
   await dialog.getByRole('button', { name: 'Ajouter 1 recette' }).click()
   await expect(dialog).toBeHidden()
   // (checked on the shown quantity: the checkbox keeps its first name)
   await expect(page.getByText('1kg', { exact: true })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: /Pâtes/ })).toHaveCount(1)
+})
+
+test('supprimer une liste de courses depuis son menu', async ({ page }) => {
+  const user = await createTestUser('courses-suppression')
+
+  await loginAs(page, user)
+  await page.goto('/shopping-list')
+  await page.getByRole('button', { name: 'Créer une liste' }).click()
+  await expect(page).toHaveURL(/\/shopping-list\/\d+$/)
+
+  await page.getByRole('button', { name: 'Actions de la liste' }).click()
+  await page.getByRole('menuitem', { name: 'Supprimer cette liste' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Supprimer cette liste ?' })
+  await dialog.getByRole('button', { name: 'Supprimer' }).click()
+
+  await expect(page).toHaveURL(/\/shopping-list$/)
+  await expect(page.getByText('Aucune liste de courses')).toBeVisible()
 })

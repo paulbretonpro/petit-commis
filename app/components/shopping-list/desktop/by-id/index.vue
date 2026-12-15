@@ -20,6 +20,21 @@ const emit = defineEmits<{
 }>()
 
 const addRecipesOpen = ref(false)
+const deleteOpen = ref(false)
+
+const actions = [
+  {
+    label: 'Ajouter des recettes',
+    icon: 'material-symbols:menu-book-outline-rounded',
+    onSelect: () => (addRecipesOpen.value = true),
+  },
+  {
+    label: 'Supprimer cette liste',
+    icon: 'material-symbols:delete-outline-rounded',
+    color: 'error' as const,
+    onSelect: () => (deleteOpen.value = true),
+  },
+]
 
 // A line added here keeps its key once the server gives it an id, so its
 // element and its tick survive the save
@@ -113,18 +128,25 @@ const subtitle = computed(() => {
         </h1>
         <p v-if="subtitle" class="text-sm text-muted">{{ subtitle }}</p>
       </div>
-      <UButton
+      <UDropdownMenu
         v-if="!pending && !error"
-        icon="material-symbols:add-rounded"
-        variant="soft"
-        class="ms-auto shrink-0"
-        aria-label="Ajouter des recettes"
-        @click="addRecipesOpen = true"
+        :items="actions"
+        :content="{ align: 'end' }"
       >
-        <span class="sm:hidden">Recettes</span>
-        <span class="hidden sm:inline">Ajouter des recettes</span>
-      </UButton>
+        <UButton
+          icon="material-symbols:more-vert"
+          color="neutral"
+          variant="ghost"
+          class="ms-auto shrink-0"
+          aria-label="Actions de la liste"
+        />
+      </UDropdownMenu>
     </div>
+
+    <ShoppingListDesktopByIdDeleteModal
+      v-model:open="deleteOpen"
+      :shopping-list-id
+    />
 
     <ShoppingListDesktopByIdAddRecipes
       v-model:open="addRecipesOpen"
