@@ -126,7 +126,7 @@ const subtitle = computed(() => {
       </UButton>
     </div>
 
-    <ShoppingListDesktopByIdAddRecipesModal
+    <ShoppingListDesktopByIdAddRecipes
       v-model:open="addRecipesOpen"
       :shopping-list-id
       @added="emit('recipes-added')"
