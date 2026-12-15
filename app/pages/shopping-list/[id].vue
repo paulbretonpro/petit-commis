@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import type { IShoppingListMeal } from '~/utils/types/shoppingList'
+import type {
+  IShoppingListMeal,
+  IShoppingListSummary,
+} from '~/utils/types/shoppingList'
 
 const route = useRoute()
 
@@ -8,6 +11,7 @@ const { items } = storeToRefs(useShoppingListItemStore())
 
 const meals = ref<IShoppingListMeal[]>([])
 const createdAt = ref<string>()
+const completedAt = ref<string | null>(null)
 const pending = ref(true)
 const error = ref(false)
 
@@ -25,12 +29,12 @@ const load = async () => {
       $fetch<IShoppingListMeal[]>(`/api/shopping-list/${id.value}/meals`).catch(
         () => []
       ),
-      $fetch<{ id: number; createdAt: string }[]>('/api/shopping-list').catch(
-        () => []
-      ),
+      $fetch<IShoppingListSummary[]>('/api/shopping-list').catch(() => []),
     ])
     meals.value = fetchedMeals
-    createdAt.value = lists.find((list) => list.id === id.value)?.createdAt
+    const list = lists.find((list) => list.id === id.value)
+    createdAt.value = list?.createdAt
+    completedAt.value = list?.completedAt ?? null
   } catch {
     error.value = true
   } finally {
@@ -57,6 +61,7 @@ useShoppingListLive(id, refresh)
 
 <template>
   <LazyShoppingListDesktopById
+    v-model:completed-at="completedAt"
     :ingredients="items"
     :meals
     :created-at="createdAt"

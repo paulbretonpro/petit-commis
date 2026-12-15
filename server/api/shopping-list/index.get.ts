@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
 
   const { data } = await client
     .from(TableEnum.SHOPPING_LIST)
-    .select('id, created_at')
+    .select('id, created_at, completed_at')
     .eq('household_id', household.id)
     .order('created_at', { ascending: false })
 

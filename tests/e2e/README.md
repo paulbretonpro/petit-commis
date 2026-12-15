@@ -25,7 +25,7 @@ npm run test:e2e
 - `planning.spec.ts`: add a recipe to the planning from its page
 - `planning-mobile.spec.ts`: on a phone, tapping a day of the week view opens its editor
 - `planning-edit.spec.ts`: add a note, remove a meal, today's menu on the home page
-- `shopping-list.spec.ts`: meals card above the list, tick and remove an ingredient, ticks saved and shared live between two screens, add lines by hand, create an empty list and add a recipe to it, delete a list from its menu
+- `shopping-list.spec.ts`: meals card above the list, tick and remove an ingredient, ticks saved and shared live between two screens, finish a list once everything is ticked and reopen it, add lines by hand, create an empty list and add a recipe to it, delete a list from its menu
 - `household-rls.spec.ts`: another account cannot read or plan a recipe of a household it is not in
 - `household-shared.spec.ts`: household recipes and planning shared between members, one meal per slot, only the author deletes
 - `household-invites.spec.ts`: join a household with an invitation code (data moves along), expired codes, attempt limit, members of a shared household cannot join another

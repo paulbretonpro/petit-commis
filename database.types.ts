@@ -279,18 +279,21 @@ export type Database = {
       }
       shopping_list: {
         Row: {
+          completed_at: string | null
           household_id: string
           created_at: string
           id: number
           user_id: string | null
         }
         Insert: {
+          completed_at?: string | null
           household_id?: string
           created_at?: string
           id?: number
           user_id?: string | null
         }
         Update: {
+          completed_at?: string | null
           household_id?: string
           created_at?: string
           id?: number

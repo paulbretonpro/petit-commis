@@ -83,6 +83,9 @@ const lists = computed(() =>
       id: list.id,
       title,
       created,
+      completed: list.completedAt
+        ? createdFormatter.format(new Date(list.completedAt))
+        : null,
       itemCount: list.itemCount,
       mealCount: list.meals.length,
       recipes:
@@ -91,6 +94,16 @@ const lists = computed(() =>
           : names.join(', '),
     }
   })
+)
+
+// Lists still in progress first, the finished ones below
+const openLists = computed(() => lists.value.filter((list) => !list.completed))
+const doneLists = computed(() => lists.value.filter((list) => list.completed))
+const groups = computed(() =>
+  [
+    { key: 'open', title: null, lists: openLists.value },
+    { key: 'done', title: 'Terminées', lists: doneLists.value },
+  ].filter((group) => group.lists.length)
 )
 
 const plural = (count: number, word: string) =>
@@ -136,62 +149,94 @@ const plural = (count: number, word: string) =>
       />
     </SharedEmptyState>
 
-    <ul v-else-if="lists.length" class="space-y-3">
-      <li v-for="(list, index) in lists" :key="list.id">
-        <NuxtLink
-          :to="`/shopping-list/${list.id}`"
-          class="group flex items-center gap-4 rounded-xl p-4 ring ring-default bg-default shadow-sm transition hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-primary"
+    <div v-else-if="lists.length" class="space-y-6">
+      <section
+        v-for="group in groups"
+        :key="group.key"
+        class="space-y-3"
+        :aria-label="group.title ?? 'Listes en cours'"
+      >
+        <h2
+          v-if="group.title"
+          class="flex items-center gap-2 text-sm font-semibold text-muted"
         >
-          <div
-            class="flex items-center justify-center size-11 shrink-0 rounded-full"
-            :class="
-              index === 0
-                ? 'bg-primary text-inverted'
-                : 'bg-primary/10 text-primary'
-            "
-          >
-            <UIcon
-              name="material-symbols:shopping-cart-outline-rounded"
-              class="size-6"
-            />
-          </div>
-
-          <div class="min-w-0 flex-1 space-y-0.5">
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span
-                class="font-semibold text-highlighted first-letter:uppercase"
-              >
-                {{ list.title }}
-              </span>
-              <UBadge
-                v-if="index === 0"
-                label="Dernière"
-                variant="soft"
-                size="sm"
-                class="shrink-0"
-              />
-            </div>
-            <p class="text-sm text-muted">
-              {{ plural(list.itemCount, 'article') }}
-              <template v-if="list.mealCount">
-                · {{ list.mealCount }} repas
-              </template>
-              <span class="hidden sm:inline">
-                · créée le {{ list.created }}</span
-              >
-            </p>
-            <p v-if="list.recipes" class="text-sm text-toned truncate">
-              {{ list.recipes }}
-            </p>
-          </div>
-
-          <UIcon
-            name="material-symbols:chevron-right-rounded"
-            class="size-6 shrink-0 text-dimmed transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+          {{ group.title }}
+          <UBadge
+            :label="String(group.lists.length)"
+            variant="soft"
+            color="neutral"
+            size="sm"
           />
-        </NuxtLink>
-      </li>
-    </ul>
+        </h2>
+        <ul class="space-y-3">
+          <li v-for="(list, index) in group.lists" :key="list.id">
+            <NuxtLink
+              :to="`/shopping-list/${list.id}`"
+              class="group flex items-center gap-4 rounded-xl p-4 ring ring-default shadow-sm transition hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-primary"
+              :class="list.completed ? 'bg-default/60' : 'bg-default'"
+            >
+              <div
+                class="flex items-center justify-center size-11 shrink-0 rounded-full"
+                :class="
+                  list.completed
+                    ? 'bg-secondary/10 text-secondary'
+                    : index === 0
+                      ? 'bg-primary text-inverted'
+                      : 'bg-primary/10 text-primary'
+                "
+              >
+                <UIcon
+                  :name="
+                    list.completed
+                      ? 'material-symbols:check-rounded'
+                      : 'material-symbols:shopping-cart-outline-rounded'
+                  "
+                  class="size-6"
+                />
+              </div>
+
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span
+                    class="font-semibold first-letter:uppercase"
+                    :class="list.completed ? 'text-toned' : 'text-highlighted'"
+                  >
+                    {{ list.title }}
+                  </span>
+                  <UBadge
+                    v-if="!list.completed && index === 0"
+                    label="Dernière"
+                    variant="soft"
+                    size="sm"
+                    class="shrink-0"
+                  />
+                </div>
+                <p class="text-sm text-muted">
+                  {{ plural(list.itemCount, 'article') }}
+                  <template v-if="list.mealCount">
+                    · {{ list.mealCount }} repas
+                  </template>
+                  <template v-if="list.completed">
+                    · terminée le {{ list.completed }}
+                  </template>
+                  <span v-else class="hidden sm:inline">
+                    · créée le {{ list.created }}</span
+                  >
+                </p>
+                <p v-if="list.recipes" class="text-sm text-toned truncate">
+                  {{ list.recipes }}
+                </p>
+              </div>
+
+              <UIcon
+                name="material-symbols:chevron-right-rounded"
+                class="size-6 shrink-0 text-dimmed transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+              />
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+    </div>
 
     <SharedEmptyState
       v-else
