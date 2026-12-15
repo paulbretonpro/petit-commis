@@ -17,34 +17,39 @@ const emit = defineEmits<{
   retry: []
 }>()
 
-// Ticks are kept on this page only (not saved)
-const checkedIds = ref<Set<number>>(new Set())
+// A line added here keeps its key once the server gives it an id, so its
+// element and its tick survive the save
+const keyOf = (item: IShoppingListItem) => item.localKey ?? `item-${item.id}`
 
-const isChecked = (id: number) => checkedIds.value.has(id)
-const setChecked = (id: number, value: boolean) => {
-  const next = new Set(checkedIds.value)
-  if (value) next.add(id)
-  else next.delete(id)
-  checkedIds.value = next
+// Ticks are kept on this page only (not saved)
+const checkedKeys = ref<Set<string>>(new Set())
+
+const isChecked = (item: IShoppingListItem) =>
+  checkedKeys.value.has(keyOf(item))
+const setChecked = (item: IShoppingListItem, value: boolean) => {
+  const next = new Set(checkedKeys.value)
+  if (value) next.add(keyOf(item))
+  else next.delete(keyOf(item))
+  checkedKeys.value = next
 }
 const uncheckAll = () => {
-  checkedIds.value = new Set()
+  checkedKeys.value = new Set()
 }
 
 const toBuy = computed(() =>
-  props.ingredients.filter((item) => !isChecked(item.id))
+  props.ingredients.filter((item) => !isChecked(item))
 )
 const inCart = computed(() =>
-  props.ingredients.filter((item) => isChecked(item.id))
+  props.ingredients.filter((item) => isChecked(item))
 )
 // Lines to buy, the add row, then the « Dans le panier » group
 const rows = computed(() => [
-  ...toBuy.value.map((item) => ({ key: `item-${item.id}`, item })),
+  ...toBuy.value.map((item) => ({ key: keyOf(item), item })),
   { key: 'add', item: null },
   ...(inCart.value.length
     ? [
         { key: 'cart', item: null },
-        ...inCart.value.map((item) => ({ key: `item-${item.id}`, item })),
+        ...inCart.value.map((item) => ({ key: keyOf(item), item })),
       ]
     : []),
 ])
@@ -175,8 +180,8 @@ const subtitle = computed(() => {
                 <ShoppingListDesktopByIdItem
                   v-if="row.item"
                   :ingredient="row.item"
-                  :checked="isChecked(row.item.id)"
-                  @update:checked="setChecked(row.item.id, $event)"
+                  :checked="isChecked(row.item)"
+                  @update:checked="setChecked(row.item, $event)"
                 />
                 <li v-else-if="row.key === 'add'">
                   <ShoppingListDesktopByIdAddItem />
