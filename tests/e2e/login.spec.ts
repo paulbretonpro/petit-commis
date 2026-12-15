@@ -26,6 +26,19 @@ test.describe('connexion', () => {
     await expect(page).toHaveURL(/\/login/)
   })
 
+  test('Google désactivé sur Supabase affiche un message', async ({ page }) => {
+    // The local Supabase has no Google provider
+    await page.goto('/login')
+    await page.getByRole('button', { name: 'Continuer avec Google' }).click()
+
+    await expect(
+      page.getByText("La connexion avec Google n'est pas encore activée.", {
+        exact: true,
+      })
+    ).toBeVisible()
+    await expect(page).toHaveURL(/\/login/)
+  })
+
   test('se déconnecter depuis le profil', async ({ page }) => {
     // A user of its own: signing out revokes the session
     const user = await createTestUser('logout')
@@ -72,7 +85,9 @@ test.describe('connexion', () => {
     await page.getByRole('button', { name: 'Créer mon compte' }).click()
 
     await expect(
-      page.getByText('Un compte existe déjà avec cet email. Connectez-vous.')
+      page.getByText('Un compte existe déjà avec cet email. Connectez-vous.', {
+        exact: true,
+      })
     ).toBeVisible()
     await expect(page).toHaveURL(/\/signup$/)
   })

@@ -121,18 +121,24 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
   <AuthShell
     v-else
     title="Créer un compte"
-    description="Rangez vos recettes, planifiez vos repas et simplifiez les courses."
+    description="Gratuit, en quelques secondes."
   >
-    <UAuthForm
-      :schema
-      :fields
-      :submit="{
-        label: loading ? 'Création…' : 'Créer mon compte',
-        size: 'xl',
-        loading,
-      }"
-      @submit="onSubmit"
-    />
+    <div class="space-y-6">
+      <UAuthForm
+        :schema
+        :fields
+        :submit="{
+          label: loading ? 'Création…' : 'Créer mon compte',
+          size: 'xl',
+          loading,
+        }"
+        @submit="onSubmit"
+      />
+
+      <USeparator label="ou" />
+
+      <AuthGoogleButton label="S'inscrire avec Google" />
+    </div>
 
     <p class="text-center text-muted">
       Déjà un compte ?

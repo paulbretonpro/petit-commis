@@ -63,28 +63,33 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
 
 <template>
   <AuthShell
-    title="Bon retour en cuisine"
-    description="Connectez-vous pour retrouver vos recettes et votre planning."
+    title="Connexion"
+    description="Retrouvez vos recettes et votre planning."
   >
-    <UAuthForm
-      :schema
-      :fields
-      :submit="{
-        label: loading ? 'Connexion…' : 'Se connecter',
-        size: 'xl',
-        loading,
-      }"
-      @submit="onSubmit"
-    />
+    <div class="space-y-6">
+      <UAuthForm
+        :schema
+        :fields
+        :submit="{
+          label: loading ? 'Connexion…' : 'Se connecter',
+          size: 'xl',
+          loading,
+        }"
+        @submit="onSubmit"
+      />
 
-    <div class="space-y-4">
-      <USeparator label="Nouveau sur Petit commis ?" />
+      <USeparator label="ou" />
+
+      <AuthGoogleButton />
+    </div>
+
+    <div class="space-y-3 rounded-xl bg-elevated p-4 text-center">
+      <p class="text-toned">Pas encore de compte ?</p>
       <UButton
         to="/signup"
         label="Créer un compte"
-        icon="material-symbols:person-add-outline-rounded"
-        color="neutral"
-        variant="outline"
+        color="primary"
+        variant="soft"
         size="xl"
         block
       />
