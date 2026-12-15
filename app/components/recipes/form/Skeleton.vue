@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { visible: bottomNav } = useBottomNav()
+
 // Mirrors RecipesForm: page header with the submit button, image field next
 // to the "Informations générales" card, then the ingredients and steps editor.
 const fieldLabel = 'h-4 rounded bg-accented'
@@ -87,7 +89,12 @@ const fieldInput = 'h-9 w-full rounded-md ring ring-inset ring-accented'
 
     <!-- Fixed submit button on mobile -->
     <div
-      class="md:hidden fixed inset-x-0 bottom-0 z-10 p-4 bg-default/90 backdrop-blur border-t border-default"
+      class="md:hidden"
+      :class="
+        bottomNav
+          ? BOTTOM_NAV_STACK_CLASS
+          : 'fixed inset-x-0 bottom-0 z-10 p-4 bg-default/90 backdrop-blur border-t border-default'
+      "
     >
       <div class="h-10 w-full rounded-md bg-primary/40 animate-pulse" />
     </div>

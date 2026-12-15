@@ -6,7 +6,8 @@ const { isMobile } = useDevice()
   <div>
     <AppHeader />
     <UMain>
-      <UContainer v-if="isMobile" class="pt-4 pb-16">
+      <!-- Room at the bottom for the navigation bar -->
+      <UContainer v-if="isMobile" class="pt-4 pb-28">
         <slot />
       </UContainer>
 
@@ -14,5 +15,6 @@ const { isMobile } = useDevice()
         <slot />
       </UContainer>
     </UMain>
+    <AppBottomNav />
   </div>
 </template>

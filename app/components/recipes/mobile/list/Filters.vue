@@ -25,7 +25,10 @@ const handleApply = () => {
 
 <template>
   <UDrawer v-model:open="open">
-    <div class="self-end fixed bottom-8 right-8">
+    <!-- Above the navigation bar -->
+    <div
+      class="self-end fixed right-6 z-40 bottom-[calc(6rem+env(safe-area-inset-bottom))]"
+    >
       <UChip :show="nbSelectedFilters > 0" :text="nbSelectedFilters" size="3xl">
         <UButton
           block

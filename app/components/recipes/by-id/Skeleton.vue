@@ -64,9 +64,7 @@ const steps = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-3/4', 'w-2/3']
     <!-- Mobile action bar -->
     <template v-if="isMobile">
       <div class="h-12" />
-      <div
-        class="fixed bottom-0 inset-x-0 z-40 flex gap-3 border-t border-default bg-default px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] animate-pulse"
-      >
+      <div :class="[BOTTOM_NAV_STACK_CLASS, 'flex gap-2 animate-pulse']">
         <div class="h-10 flex-1 rounded-md bg-primary/40" />
         <div class="size-10 rounded-md bg-primary/15" />
         <div class="size-10 rounded-md bg-elevated" />
