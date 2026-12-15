@@ -3,7 +3,7 @@
     <AppHeader />
 
     <UError
-      redirect="/"
+      redirect="/home"
       :error="{
         statusCode: 404,
         statusMessage: 'Page introuvable',
