@@ -1,49 +1,43 @@
-<!-- https://github.com/barelyhuman/snips/blob/dev/pages/css-loader.md -->
-<body>
-  <div class="loader"></div>
-</body>
+<!-- Shown while client-only pages (/home, /confirm) load: theme colours -->
+<div class="pc-loader" role="status" aria-label="Chargement"></div>
 
 <style>
-  .loader {
-    display: block;
+  html {
+    background-color: #fcfaf7;
+  }
+
+  html.dark {
+    background-color: #1c1917;
+  }
+
+  .pc-loader {
     position: fixed;
-    z-index: 1031;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100px;
-    height: 100px;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
     box-sizing: border-box;
-    border: solid 16px transparent;
-    border-top-color: oklch(84.1% 0.238 128.85);
-    border-left-color: oklch(84.1% 0.238 128.85);
-    border-bottom-color: oklch(27.9% 0.041 260.031);
-    border-right-color: oklch(27.9% 0.041 260.031);
+    border: 3px solid #e7e5e4;
+    border-top-color: #c94d27;
     border-radius: 50%;
-    -webkit-animation: loader 400ms linear infinite;
-    animation: loader 400ms linear infinite;
+    animation: pc-loader-spin 800ms linear infinite;
   }
 
-  @media (prefers-color-scheme: dark) {
-    body {
-      background-color: oklch(27.9% 0.041 260.031);
+  html.dark .pc-loader {
+    border-color: #44403c;
+    border-top-color: #e6805a;
+  }
+
+  @keyframes pc-loader-spin {
+    to {
+      transform: rotate(360deg);
     }
   }
 
-  @-webkit-keyframes loader {
-    0% {
-      -webkit-transform: translate(-50%, -50%) rotate(0deg);
-    }
-    100% {
-      -webkit-transform: translate(-50%, -50%) rotate(360deg);
-    }
-  }
-  @keyframes loader {
-    0% {
-      transform: translate(-50%, -50%) rotate(0deg);
-    }
-    100% {
-      transform: translate(-50%, -50%) rotate(360deg);
+  @media (prefers-reduced-motion: reduce) {
+    .pc-loader {
+      animation-duration: 2s;
     }
   }
 </style>
