@@ -39,7 +39,12 @@ test('ajouter une recette au planning puis générer la liste de courses', async
   await page.getByRole('button', { name: 'Terminer (1)' }).click()
 
   await expect(page).toHaveURL(/\/shopping-list$/)
-  await page.getByRole('link', { name: /Liste de courses 1/ }).click()
+  // The newest list carries the « Dernière » badge
+  await page
+    .getByRole('main')
+    .getByRole('link')
+    .filter({ hasText: 'Dernière' })
+    .click()
 
   await expect(page).toHaveURL(/\/shopping-list\/\d+$/)
   await expect(page.getByText('Pâtes', { exact: true })).toBeVisible()
