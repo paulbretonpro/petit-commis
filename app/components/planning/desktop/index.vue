@@ -3,12 +3,6 @@ import { CalendarDate } from '@internationalized/date'
 import type { Ref } from 'vue'
 import type { IPlanning } from '~~/server/api/planning/type'
 
-defineProps<{
-  editMode: boolean
-}>()
-
-const { dayIsSelected, handleSelectDaysToShoppingList } = useShoppingListStore()
-
 const currentMonthDate = ref(today()) as Ref<CalendarDate>
 const openEditDay = ref(false)
 const selectedDay = ref<CalendarDate>()
@@ -194,14 +188,7 @@ onMounted(fetchPlannedDays)
           }"
           @click="setRecipeDay(day)"
         >
-          <PlanningDesktopDay
-            :day
-            :lunch
-            :dinner
-            :edit-mode
-            :is-selected="dayIsSelected(day)"
-            @select-day="handleSelectDaysToShoppingList"
-          />
+          <PlanningDesktopDay :day :lunch :dinner />
         </div>
       </div>
     </template>

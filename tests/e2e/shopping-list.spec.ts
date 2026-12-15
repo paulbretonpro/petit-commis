@@ -184,3 +184,49 @@ test("réessayer l'ajout d'une ligne qui n'a pas pu être enregistrée", async (
     page.getByRole('checkbox', { name: 'Lessive', exact: true })
   ).toBeVisible()
 })
+
+test('créer une liste vide puis y ajouter une recette', async ({ page }) => {
+  const user = await createTestUser('courses-recettes')
+  const recipeName = `Liste vide ${Date.now()}`
+  const recipe = await createRecipeWithIngredients(user.id, recipeName)
+
+  await loginAs(page, user)
+  await page.goto('/shopping-list')
+  await page.getByRole('button', { name: 'Créer une liste' }).click()
+
+  await expect(page).toHaveURL(/\/shopping-list\/\d+$/)
+  await expect(page.getByText('Cette liste est vide')).toBeVisible()
+
+  await page
+    .getByRole('button', { name: 'Ajouter des recettes' })
+    .first()
+    .click()
+  const dialog = page.getByRole('dialog', { name: 'Ajouter des recettes' })
+  await dialog.getByText(recipeName, { exact: true }).click()
+  await dialog.getByRole('button', { name: 'Ajouter 1 recette' }).click()
+  await expect(dialog).toBeHidden()
+
+  // The recipe's ingredients are in the list, the recipe in the meals card
+  await expect(
+    page.getByRole('checkbox', { name: /Pâtes\s*500\s*g/ })
+  ).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /Tomate/ })).toBeVisible()
+  const meals = page.getByRole('region', { name: 'Repas de cette liste' })
+  await expect(meals.getByRole('link', { name: recipeName })).toHaveAttribute(
+    'href',
+    `/recipes/${recipe.id}`
+  )
+
+  // Adding it again sums the quantities instead of doubling the lines
+  await page
+    .getByRole('button', { name: 'Ajouter des recettes' })
+    .first()
+    .click()
+  await dialog.getByText(recipeName, { exact: true }).click()
+  await dialog.getByRole('button', { name: 'Ajouter 1 recette' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(
+    page.getByRole('checkbox', { name: /Pâtes\s*1\s*kg/ })
+  ).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /Pâtes/ })).toHaveCount(1)
+})

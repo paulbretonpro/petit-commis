@@ -5,9 +5,7 @@ import {
   getUserId,
 } from './support/supabase'
 
-test('ajouter une recette au planning puis générer la liste de courses', async ({
-  page,
-}) => {
+test('ajouter une recette au planning depuis sa fiche', async ({ page }) => {
   const name = `Pâtes tomate E2E ${Date.now()}`
   const userId = await getUserId(E2E_USER.email)
   const recipe = await createRecipeWithIngredients(userId, name)
@@ -32,21 +30,8 @@ test('ajouter une recette au planning puis générer la liste de courses', async
   await page.goto('/planning')
   await expect(page.getByText(name)).toBeVisible()
 
-  // Liste de courses à partir du jour planifié
-  await page.getByRole('button', { name: 'Créer', exact: true }).click()
-  const todayCell = page.locator('div.cursor-pointer').filter({ hasText: name })
-  await todayCell.getByRole('checkbox').click()
-  await page.getByRole('button', { name: 'Terminer (1)' }).click()
-
-  await expect(page).toHaveURL(/\/shopping-list$/)
-  // The newest list carries the « Dernière » badge
-  await page
-    .getByRole('main')
-    .getByRole('link')
-    .filter({ hasText: 'Dernière' })
-    .click()
-
-  await expect(page).toHaveURL(/\/shopping-list\/\d+$/)
-  await expect(page.getByText('Pâtes', { exact: true })).toBeVisible()
-  await expect(page.getByText('Tomate', { exact: true })).toBeVisible()
+  // Shopping lists are no longer built from the planning
+  await expect(
+    page.getByRole('button', { name: 'Créer', exact: true })
+  ).toHaveCount(0)
 })

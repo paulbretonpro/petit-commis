@@ -26,7 +26,8 @@ const formatDay = (date: string) =>
 const toast = useToast()
 const creating = ref(false)
 
-// An empty list, filled from the list page (recipes or lines by hand)
+// A new list starts empty and is filled from its page (recipes or lines
+// added by hand)
 const createEmptyList = async () => {
   if (creating.value) return
   creating.value = true
@@ -54,21 +55,6 @@ const createEmptyList = async () => {
     creating.value = false
   }
 }
-
-const newListItems = computed(() => [
-  {
-    label: 'Liste vide',
-    description: 'Ajoutez des recettes ou des articles',
-    icon: 'material-symbols:edit-note-rounded',
-    onSelect: createEmptyList,
-  },
-  {
-    label: 'Depuis le planning',
-    description: 'Choisissez les jours à inclure',
-    icon: 'material-symbols:calendar-month-outline-rounded',
-    to: '/planning',
-  },
-])
 
 const lists = computed(() =>
   data.value.map((list) => {
@@ -120,25 +106,17 @@ const plural = (count: number, word: string) =>
         >
           Listes de courses
         </h1>
-        <p class="text-sm text-muted">
-          Depuis votre planning ou avec vos recettes
-        </p>
       </div>
-      <UDropdownMenu
+      <UButton
         v-if="!pending && !error && data.length"
-        :items="newListItems"
-        :content="{ align: 'end' }"
-        :ui="{ content: 'w-72' }"
+        icon="material-symbols:add-rounded"
+        variant="soft"
+        aria-label="Nouvelle liste"
+        :loading="creating"
+        @click="createEmptyList"
       >
-        <UButton
-          icon="material-symbols:add-rounded"
-          variant="soft"
-          aria-label="Nouvelle liste"
-          :loading="creating"
-        >
-          <span class="hidden sm:inline">Nouvelle liste</span>
-        </UButton>
-      </UDropdownMenu>
+        <span class="hidden sm:inline">Nouvelle liste</span>
+      </UButton>
     </div>
 
     <ShoppingListDesktopListSkeleton v-if="pending" />
@@ -219,23 +197,15 @@ const plural = (count: number, word: string) =>
       v-else
       icon="material-symbols:shopping-cart-outline-rounded"
       title="Aucune liste de courses"
-      description="Créez une liste vide et ajoutez-y des recettes, ou partez des jours de votre planning."
+      description="Créez une liste puis ajoutez-y vos recettes : leurs ingrédients s'y ajoutent tout seuls."
       class="rounded-xl ring ring-default bg-default"
     >
-      <div class="flex flex-wrap justify-center gap-2">
-        <UButton
-          label="Créer une liste"
-          icon="material-symbols:add-rounded"
-          :loading="creating"
-          @click="createEmptyList"
-        />
-        <UButton
-          to="/planning"
-          label="Depuis le planning"
-          icon="material-symbols:calendar-month-outline-rounded"
-          variant="soft"
-        />
-      </div>
+      <UButton
+        label="Créer une liste"
+        icon="material-symbols:add-rounded"
+        :loading="creating"
+        @click="createEmptyList"
+      />
     </SharedEmptyState>
   </div>
 </template>
