@@ -5,25 +5,31 @@ definePageMeta({
 
 const user = useSupabaseUser()
 const route = useRoute()
+const redirect = useSupabaseCookieRedirect()
 
-// Google sends the user back here with an error when they cancel or it
-// fails. Read on the client: the page is prerendered
 const error = ref(false)
+
 onMounted(() => {
+  // Google sends the user back here with an error when they cancel or it
+  // fails. Read on the client: the page is prerendered
   error.value =
     'error' in route.query || window.location.hash.includes('error=')
-})
 
-watch(
-  user,
-  () => {
-    if (user.value) {
-      // Back to the page that asked for the login (a household join link)
-      navigateTo(useSupabaseCookieRedirect().pluck() || '/home')
-    }
-  },
-  { immediate: true }
-)
+  // Leave only once the app is mounted: navigating while this prerendered
+  // page hydrates leaves the next page without its payload (blank /home)
+  watch(
+    user,
+    () => {
+      if (user.value) {
+        // Back to the page that asked for the login (a household join link)
+        navigateTo(redirect.pluck() || '/home', {
+          replace: true,
+        })
+      }
+    },
+    { immediate: true }
+  )
+})
 </script>
 
 <template>

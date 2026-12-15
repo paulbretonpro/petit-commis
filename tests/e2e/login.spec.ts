@@ -92,3 +92,13 @@ test.describe('connexion', () => {
     await expect(page).toHaveURL(/\/signup$/)
   })
 })
+
+test('le retour de Google via /confirm affiche l’accueil', async ({ page }) => {
+  // Signed in: /confirm is where Supabase sends the user back after Google
+  await page.goto('/confirm')
+
+  await expect(page).toHaveURL(/\/home$/)
+  await expect(
+    page.getByRole('heading', { name: /qu'est-ce qu'on mange/ })
+  ).toBeVisible()
+})
