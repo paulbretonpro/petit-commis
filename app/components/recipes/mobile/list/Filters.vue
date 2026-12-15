@@ -6,7 +6,6 @@ const { categories } = useCategories()
 const { fetchRecipes } = useSearchRecipes({ paginated: true })
 
 const open = ref(false)
-const { visible: bottomNav, mode: navMode } = useBottomNav()
 
 const nbSelectedFilters = computed(
   () => Object.entries(filters.value).filter(([_, filter]) => !!filter).length
@@ -26,26 +25,9 @@ const handleApply = () => {
 
 <template>
   <UDrawer v-model:open="open">
-    <Teleport v-if="navMode === 'fab'" defer to="#bottom-nav-accessory">
-      <UChip :show="nbSelectedFilters > 0" :text="nbSelectedFilters" size="3xl">
-        <UButton
-          :loading
-          color="primary"
-          icon="material-symbols:filter-list-rounded"
-          aria-label="Filtres"
-          class="size-16 justify-center rounded-full shadow-lg"
-          @click="open = true"
-        />
-      </UChip>
-    </Teleport>
+    <!-- Above the navigation bar -->
     <div
-      v-else
-      class="self-end fixed right-6"
-      :class="
-        bottomNav
-          ? 'z-[60] bottom-[calc(6rem+env(safe-area-inset-bottom))]'
-          : 'bottom-8'
-      "
+      class="self-end fixed right-6 z-40 bottom-[calc(6rem+env(safe-area-inset-bottom))]"
     >
       <UChip :show="nbSelectedFilters > 0" :text="nbSelectedFilters" size="3xl">
         <UButton

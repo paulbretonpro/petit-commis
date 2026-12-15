@@ -28,7 +28,6 @@ const addRecipesOpen = ref(false)
 const deleteOpen = ref(false)
 
 const { isMobile } = useDevice()
-const { stacked: bottomNav, mode: navMode } = useBottomNav()
 const toast = useToast()
 const finishing = ref(false)
 
@@ -406,28 +405,11 @@ const canFinish = computed(
       </div>
     </div>
 
-    <!-- Phone: the button sits at the bottom of the screen, within thumb
+    <!-- Phone: the button floats above the navigation bar, within thumb
          reach, with room kept so it never hides the end of the list -->
-    <template v-if="isMobile && canFinish && navMode === 'fab'">
-      <Teleport defer to="#bottom-nav-accessory">
-        <UButton
-          icon="material-symbols:check-rounded"
-          aria-label="Terminer la liste"
-          :loading="finishing"
-          class="size-16 justify-center rounded-full shadow-lg [&_span]:size-8"
-          @click="setCompleted(true)"
-        />
-      </Teleport>
-    </template>
-    <template v-else-if="isMobile && canFinish">
+    <template v-if="isMobile && canFinish">
       <div class="h-16" aria-hidden="true" />
-      <div
-        :class="
-          bottomNav
-            ? 'fixed inset-x-0 z-[60] px-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto max-w-md [&_button]:shadow-lg'
-            : 'fixed bottom-0 inset-x-0 z-40 border-t border-default bg-default/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'
-        "
-      >
+      <div :class="BOTTOM_NAV_STACK_CLASS">
         <UButton
           label="Terminer la liste"
           icon="material-symbols:check-rounded"

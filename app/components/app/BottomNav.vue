@@ -1,9 +1,9 @@
 <script setup lang="ts">
+// Phone navigation: a floating bar at the bottom of every page, within
+// thumb reach. Buttons that pages fix at the bottom float just above it
+// (BOTTOM_NAV_STACK_CLASS).
 const route = useRoute()
-const { visible, mode, isSubPage } = useBottomNav()
-
-// Page buttons stacked above the bar need a taller fade behind them
-const tallFade = computed(() => mode.value === 'stack' && isSubPage.value)
+const { visible, isSubPage } = useBottomNav()
 
 const items = computed(() => [
   {
@@ -40,19 +40,21 @@ const items = computed(() => [
 </script>
 
 <template>
-  <nav
-    v-if="visible"
-    aria-label="Navigation principale"
-    class="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
-  >
+  <template v-if="visible">
+    <!-- Fades the page out behind the bar (and the page's own buttons on
+         sub-pages), so text never runs under them. Below their z-index. -->
     <div
       aria-hidden="true"
-      class="absolute inset-x-0 bottom-0 -z-10 bg-gradient-to-t from-default via-default/80 to-transparent"
-      :class="tallFade ? 'h-44' : 'h-28'"
+      class="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-default via-default/80 to-transparent"
+      :class="isSubPage ? 'h-44' : 'h-28'"
     />
-    <div class="pointer-events-auto mx-auto flex max-w-md items-center gap-2">
+
+    <nav
+      aria-label="Navigation principale"
+      class="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    >
       <div
-        class="flex flex-1 items-center rounded-full border border-default bg-default/90 p-1.5 shadow-lg shadow-black/10 backdrop-blur-xl dark:bg-elevated/90 dark:shadow-black/40"
+        class="pointer-events-auto mx-auto flex max-w-md items-center rounded-full border border-default bg-default/90 p-1.5 shadow-lg shadow-black/10 backdrop-blur-xl dark:bg-elevated/90 dark:shadow-black/40"
       >
         <NuxtLink
           v-for="item in items"
@@ -70,8 +72,6 @@ const items = computed(() => [
           {{ item.label }}
         </NuxtLink>
       </div>
-
-      <div id="bottom-nav-accessory" class="empty:hidden" />
-    </div>
-  </nav>
+    </nav>
+  </template>
 </template>

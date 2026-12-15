@@ -1,37 +1,26 @@
-/**
- * Mobile bottom navigation (prototype). `mode` picks how the bar lives with
- * the buttons that pages already fix at the bottom of the screen:
- * - stack: the bar is always there, page buttons float above it
- * - hide: the bar shows on the main pages only, sub-pages keep their own bar
- * - fab: like hide, plus the page's main action as a round button beside it
- */
-export type TBottomNavMode = 'stack' | 'hide' | 'fab'
-
-// Sub-pages: they have a back button and their own actions at the bottom
+// Sub-pages: they keep their own action buttons at the bottom of the screen
 const SUB_PAGES = [
   /^\/recipes\/create$/,
   /^\/recipes\/\d+(\/edit)?$/,
   /^\/shopping-list\/\d+$/,
 ]
 
+/**
+ * Mobile bottom navigation bar. It shows on every page on a phone: buttons
+ * that pages fix at the bottom of the screen float just above it, with
+ * BOTTOM_NAV_STACK_CLASS.
+ */
 export default function () {
   const route = useRoute()
   const { isMobile } = useDevice()
-  const mode = useCookie<TBottomNavMode>('nav-proto', {
-    default: () => 'hide',
-  })
 
-  const isSubPage = computed(() => SUB_PAGES.some((re) => re.test(route.path)))
+  const isSubPage = computed(() =>
+    SUB_PAGES.some((pattern) => pattern.test(route.path))
+  )
 
-  const visible = computed(() => {
-    if (!isMobile.value) return false
-    if (mode.value === 'stack') return true
-    if (mode.value === 'fab') return !isSubPage.value || /^\/shopping-list\/\d+$/.test(route.path)
-    return !isSubPage.value
-  })
-
-  /** Page buttons fixed at the bottom float above the bar when it shows */
-  const stacked = computed(() => visible.value)
-
-  return { mode, visible, stacked, isSubPage }
+  return { visible: isMobile, isSubPage }
 }
+
+/** Position of a page's bottom buttons when they float above the bar */
+export const BOTTOM_NAV_STACK_CLASS =
+  'fixed inset-x-0 z-40 mx-auto max-w-md px-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] [&_button]:shadow-lg'

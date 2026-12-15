@@ -1,17 +1,13 @@
 <script setup lang="ts">
 const { isMobile } = useDevice()
-const { visible: bottomNav } = useBottomNav()
 </script>
 
 <template>
   <div>
     <AppHeader />
     <UMain>
-      <UContainer
-        v-if="isMobile"
-        class="pt-4"
-        :class="bottomNav ? 'pb-28' : 'pb-16'"
-      >
+      <!-- Room at the bottom for the navigation bar -->
+      <UContainer v-if="isMobile" class="pt-4 pb-28">
         <slot />
       </UContainer>
 

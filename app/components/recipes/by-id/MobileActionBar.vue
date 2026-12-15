@@ -2,9 +2,9 @@
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { TRecipeWithIngredientSteps } from '~~/server/api/recipes/type'
 
-// Mobile only: actions sit in a bar fixed to the bottom of the screen, so
-// the title keeps the full width of the header and the main action is
-// within thumb reach. Rarer actions go in the "more" menu.
+// Mobile only: actions float at the bottom of the screen, above the
+// navigation bar, so the title keeps the full width of the header and the
+// main action is within thumb reach. Rarer actions go in the "more" menu.
 const props = defineProps<{
   recipe: TRecipeWithIngredientSteps
 }>()
@@ -12,7 +12,6 @@ const props = defineProps<{
 const { canDelete } = useRecipeRights(() => props.recipe)
 
 const deleteOpen = ref(false)
-const { stacked } = useBottomNav()
 
 const moreItems = computed<DropdownMenuItem[][]>(() => {
   const groups: DropdownMenuItem[][] = []
@@ -35,13 +34,7 @@ const moreItems = computed<DropdownMenuItem[][]>(() => {
 </script>
 
 <template>
-  <div
-    :class="
-      stacked
-        ? 'fixed inset-x-0 z-[60] px-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto flex max-w-md items-center gap-2 [&_button]:shadow-lg'
-        : 'fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-default bg-default/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'
-    "
-  >
+  <div :class="[BOTTOM_NAV_STACK_CLASS, 'flex items-center gap-2']">
     <div class="flex-1 min-w-0">
       <ButtonAddToPlanning :recipe-id="recipe.id" variant="solid" size="lg" />
     </div>
