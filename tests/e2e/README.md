@@ -23,6 +23,7 @@ npm run test:e2e
 - `recipes.spec.ts`: recipe creation, incomplete form
 - `recipes-manage.spec.ts`: search by name, edit, delete a planned recipe
 - `planning.spec.ts`: add a recipe to the planning, then build a shopping list
+- `planning-mobile.spec.ts`: on a phone, select days of the week view and build a shopping list
 - `planning-edit.spec.ts`: add a note, remove a meal, today's menu on the home page
 - `shopping-list.spec.ts`: meals card above the list, tick and remove an ingredient
 - `household-rls.spec.ts`: another account cannot read or plan a recipe of a household it is not in
