@@ -20,9 +20,10 @@ export interface IShoppingListItem {
 
 export interface IShoppingListMeal {
   id: number
-  date: string
-  /** 0 = midi, 1 = soir */
-  type: number
+  /** null for a recipe added to the list by hand, outside the planning */
+  date: string | null
+  /** 0 = midi, 1 = soir, null without a planning day */
+  type: number | null
   recipeId: number | null
   recipeName: string | null
   note: string | null

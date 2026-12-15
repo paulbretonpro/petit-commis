@@ -23,10 +23,59 @@ const createdFormatter = new Intl.DateTimeFormat('fr-FR', {
 const formatDay = (date: string) =>
   dayFormatter.format(parseDate(date).toDate(getLocalTimeZone()))
 
+const toast = useToast()
+const creating = ref(false)
+
+// An empty list, filled from the list page (recipes or lines by hand)
+const createEmptyList = async () => {
+  if (creating.value) return
+  creating.value = true
+
+  try {
+    const response = await $fetch<{
+      status: number
+      body: { shoppingListId?: number }
+    }>('/api/shopping-list', { method: 'POST', body: {} })
+
+    // The endpoint reports failures in its body instead of the HTTP status
+    if (response.status !== 200 || !response.body.shoppingListId) {
+      throw new Error('Shopping list creation failed')
+    }
+
+    await navigateTo(`/shopping-list/${response.body.shoppingListId}`)
+  } catch {
+    toast.add({
+      title: 'Liste de courses non créée',
+      description:
+        "La liste de courses n'a pas pu être créée. Réessayez dans un instant.",
+      color: 'error',
+    })
+  } finally {
+    creating.value = false
+  }
+}
+
+const newListItems = computed(() => [
+  {
+    label: 'Liste vide',
+    description: 'Ajoutez des recettes ou des articles',
+    icon: 'material-symbols:edit-note-rounded',
+    onSelect: createEmptyList,
+  },
+  {
+    label: 'Depuis le planning',
+    description: 'Choisissez les jours à inclure',
+    icon: 'material-symbols:calendar-month-outline-rounded',
+    to: '/planning',
+  },
+])
+
 const lists = computed(() =>
   data.value.map((list) => {
-    const first = list.meals[0]?.date
-    const last = list.meals.at(-1)?.date
+    // Recipes added from the list itself have no day
+    const dated = list.meals.filter((meal) => meal.date)
+    const first = dated[0]?.date
+    const last = dated.at(-1)?.date
     const created = createdFormatter.format(new Date(list.createdAt))
 
     // Lists made before the meals were kept only have their creation date
@@ -71,17 +120,25 @@ const plural = (count: number, word: string) =>
         >
           Listes de courses
         </h1>
-        <p class="text-sm text-muted">Préparées depuis votre planning</p>
+        <p class="text-sm text-muted">
+          Depuis votre planning ou avec vos recettes
+        </p>
       </div>
-      <UButton
+      <UDropdownMenu
         v-if="!pending && !error && data.length"
-        to="/planning"
-        icon="material-symbols:add-rounded"
-        variant="soft"
-        aria-label="Nouvelle liste"
+        :items="newListItems"
+        :content="{ align: 'end' }"
+        :ui="{ content: 'w-72' }"
       >
-        <span class="hidden sm:inline">Nouvelle liste</span>
-      </UButton>
+        <UButton
+          icon="material-symbols:add-rounded"
+          variant="soft"
+          aria-label="Nouvelle liste"
+          :loading="creating"
+        >
+          <span class="hidden sm:inline">Nouvelle liste</span>
+        </UButton>
+      </UDropdownMenu>
     </div>
 
     <ShoppingListDesktopListSkeleton v-if="pending" />
@@ -162,14 +219,23 @@ const plural = (count: number, word: string) =>
       v-else
       icon="material-symbols:shopping-cart-outline-rounded"
       title="Aucune liste de courses"
-      description="Depuis le planning, appuyez sur « Créer » puis sélectionnez les jours à inclure."
+      description="Créez une liste vide et ajoutez-y des recettes, ou partez des jours de votre planning."
       class="rounded-xl ring ring-default bg-default"
     >
-      <UButton
-        to="/planning"
-        label="Aller au planning"
-        icon="material-symbols:calendar-month-outline-rounded"
-      />
+      <div class="flex flex-wrap justify-center gap-2">
+        <UButton
+          label="Créer une liste"
+          icon="material-symbols:add-rounded"
+          :loading="creating"
+          @click="createEmptyList"
+        />
+        <UButton
+          to="/planning"
+          label="Depuis le planning"
+          icon="material-symbols:calendar-month-outline-rounded"
+          variant="soft"
+        />
+      </div>
     </SharedEmptyState>
   </div>
 </template>

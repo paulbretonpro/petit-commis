@@ -11,11 +11,15 @@ const props = defineProps<{
   createdAt?: string
   pending: boolean
   error?: boolean
+  shoppingListId: number
 }>()
 
 const emit = defineEmits<{
   retry: []
+  'recipes-added': []
 }>()
+
+const addRecipesOpen = ref(false)
 
 // A line added here keeps its key once the server gives it an id, so its
 // element and its tick survive the save
@@ -109,7 +113,24 @@ const subtitle = computed(() => {
         </h1>
         <p v-if="subtitle" class="text-sm text-muted">{{ subtitle }}</p>
       </div>
+      <UButton
+        v-if="!pending && !error"
+        icon="material-symbols:add-rounded"
+        variant="soft"
+        class="ms-auto shrink-0"
+        aria-label="Ajouter des recettes"
+        @click="addRecipesOpen = true"
+      >
+        <span class="sm:hidden">Recettes</span>
+        <span class="hidden sm:inline">Ajouter des recettes</span>
+      </UButton>
     </div>
+
+    <ShoppingListDesktopByIdAddRecipesModal
+      v-model:open="addRecipesOpen"
+      :shopping-list-id
+      @added="emit('recipes-added')"
+    />
 
     <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
       <aside
@@ -199,8 +220,14 @@ const subtitle = computed(() => {
               <SharedEmptyState
                 icon="material-symbols:shopping-cart-outline-rounded"
                 title="Cette liste est vide"
-                description="Ajoutez ce qu'il vous faut ligne par ligne."
-              />
+                description="Ajoutez des recettes pour reprendre leurs ingrédients, ou ce qu'il vous faut ligne par ligne."
+              >
+                <UButton
+                  label="Ajouter des recettes"
+                  icon="material-symbols:menu-book-outline-rounded"
+                  @click="addRecipesOpen = true"
+                />
+              </SharedEmptyState>
             </li>
             <li v-else-if="row.key === 'done'" :class="rowClass(row)">
               <SharedEmptyState

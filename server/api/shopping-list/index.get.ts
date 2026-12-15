@@ -39,6 +39,7 @@ export default defineEventHandler(async (event) => {
           .in('shopping_list_id', ids)
           .order('date', { ascending: true })
           .order('type', { ascending: true })
+          .order('id', { ascending: true })
       : Promise.resolve({ data: [] }),
   ])
 

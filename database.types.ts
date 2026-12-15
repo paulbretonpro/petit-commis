@@ -301,33 +301,33 @@ export type Database = {
       shopping_list_meal: {
         Row: {
           created_at: string
-          date: string
+          date: string | null
           id: number
           note: string | null
           recipe_id: number | null
           recipe_name: string | null
           shopping_list_id: number
-          type: number
+          type: number | null
         }
         Insert: {
           created_at?: string
-          date: string
+          date?: string | null
           id?: number
           note?: string | null
           recipe_id?: number | null
           recipe_name?: string | null
           shopping_list_id: number
-          type: number
+          type?: number | null
         }
         Update: {
           created_at?: string
-          date?: string
+          date?: string | null
           id?: number
           note?: string | null
           recipe_id?: number | null
           recipe_name?: string | null
           shopping_list_id?: number
-          type?: number
+          type?: number | null
         }
         Relationships: [
           {
@@ -449,6 +449,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_recipes_to_shopping_list: {
+        Args: { p_recipe_ids: number[]; p_shopping_list_id: number }
+        Returns: undefined
+      }
       can_access_recipe: {
         Args: { p_recipe_id: number }
         Returns: boolean
