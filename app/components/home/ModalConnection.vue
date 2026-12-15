@@ -34,7 +34,7 @@ const show = defineModel<boolean>()
         <USeparator icon="material-symbols:chef-hat-outline-rounded" />
 
         <div>
-          <NuxtLink to="/login">
+          <NuxtLink to="/signup">
             <UButton
               variant="soft"
               color="neutral"
