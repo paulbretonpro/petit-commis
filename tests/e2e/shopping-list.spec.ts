@@ -110,11 +110,75 @@ test('ajouter des lignes à cocher dans la liste de courses', async ({
   await eggs.check()
   await expect(eggs).toBeChecked()
 
+  // Shown at once, saved in the background: wait for both saves
+  await expect(
+    page.getByRole('button', { name: /Enregistrement de/ })
+  ).toHaveCount(0)
+
   // Saved: still there after a reload, after the recipe's ingredients
   await page.reload()
   const labels = page.getByRole('checkbox')
   await expect(labels.last()).toHaveAccessibleName('6 œufs')
   await expect(
     page.getByRole('checkbox', { name: 'Papier toilette' })
+  ).toBeVisible()
+})
+
+test("réessayer l'ajout d'une ligne qui n'a pas pu être enregistrée", async ({
+  page,
+}) => {
+  const user = await createTestUser('courses-reessai')
+  const householdId = await getHouseholdId(user.id)
+  const recipe = await createRecipeWithIngredients(
+    user.id,
+    `Reessai ${Date.now()}`
+  )
+  const date = isoDate(4)
+  await planMeal({
+    userId: user.id,
+    householdId,
+    date,
+    type: 0,
+    recipeId: recipe.id,
+  })
+
+  const client = await userClient(user)
+  const { data: listId, error } = await client.rpc(
+    'generate_and_insert_shopping_list',
+    { p_household_id: householdId, p_dates: [date] }
+  )
+  expect(error).toBeNull()
+
+  await loginAs(page, user)
+  await page.goto(`/shopping-list/${listId}`)
+  await expect(page.getByRole('checkbox', { name: /Pâtes/ })).toBeVisible()
+
+  // The first save fails (network down)
+  const itemUrl = `**/api/shopping-list/${listId}/item`
+  await page.route(itemUrl, (route) => route.abort())
+
+  await page.getByRole('button', { name: 'Ajouter une ligne' }).click()
+  const input = page.getByRole('textbox', {
+    name: 'Nouvelle ligne de la liste',
+  })
+  await input.fill('Lessive')
+  await input.press('Enter')
+
+  // The line is there right away, then flagged with a retry button
+  await expect(page.getByRole('checkbox', { name: /Lessive/ })).toBeVisible()
+  await expect(page.getByText('Non enregistrée')).toBeVisible()
+
+  await page.unroute(itemUrl)
+  await page
+    .getByRole('button', { name: "Réessayer d'ajouter « Lessive »" })
+    .click()
+  await expect(page.getByText('Non enregistrée')).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: /Enregistrement de/ })
+  ).toHaveCount(0)
+
+  await page.reload()
+  await expect(
+    page.getByRole('checkbox', { name: 'Lessive', exact: true })
   ).toBeVisible()
 })

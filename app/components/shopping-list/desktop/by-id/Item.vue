@@ -9,7 +9,8 @@ const props = defineProps<{
 // Ticked state lives in the list, which sorts and counts the lines
 const checked = defineModel<boolean>('checked', { default: false })
 
-const { fetchShoppingListItem } = useShoppingListItemStore()
+const { fetchShoppingListItem, retryManualItem, discardManualItem } =
+  useShoppingListItemStore()
 const toast = useToast()
 
 const route = useRoute()
@@ -19,6 +20,15 @@ const pending = ref(false)
 
 const name = computed(() => getShoppingItemName(props.ingredient))
 const quantity = computed(() => getShoppingItemQuantity(props.ingredient))
+const failed = computed(() => props.ingredient.status === 'failed')
+const saving = computed(() => props.ingredient.status === 'pending')
+
+const handleRetry = () => {
+  if (props.ingredient.localKey) retryManualItem(props.ingredient.localKey)
+}
+const handleDiscard = () => {
+  if (props.ingredient.localKey) discardManualItem(props.ingredient.localKey)
+}
 
 const handleDelete = async () => {
   pending.value = true
@@ -81,7 +91,9 @@ const options = ref<DropdownMenuItem[]>([
           :class="
             checked
               ? 'line-through decoration-2 decoration-primary/60 text-dimmed font-normal'
-              : 'text-highlighted font-medium'
+              : saving
+                ? 'text-muted font-medium'
+                : 'text-highlighted font-medium'
           "
         >
           {{ name }}
@@ -97,10 +109,50 @@ const options = ref<DropdownMenuItem[]>([
         >
           {{ quantity }}
         </span>
+        <span
+          v-if="failed"
+          class="shrink-0 text-xs font-medium text-error"
+          role="status"
+        >
+          Non enregistrée
+        </span>
       </template>
     </UCheckbox>
 
+    <!-- Not saved: retry at the end of the line, or drop it -->
+    <template v-if="failed">
+      <UButton
+        icon="material-symbols:refresh-rounded"
+        color="error"
+        variant="soft"
+        size="sm"
+        :aria-label="`Réessayer d'ajouter « ${name} »`"
+        @click="handleRetry"
+      />
+      <UButton
+        icon="material-symbols:close-rounded"
+        variant="ghost"
+        color="neutral"
+        class="text-dimmed"
+        :aria-label="`Retirer « ${name} »`"
+        @click="handleDiscard"
+      />
+    </template>
+
+    <!-- Saving: edit and delete need the line's id from the server -->
+    <UButton
+      v-else-if="saving"
+      variant="ghost"
+      color="neutral"
+      class="text-dimmed"
+      loading
+      loading-icon="material-symbols:progress-activity"
+      disabled
+      :aria-label="`Enregistrement de « ${name} »…`"
+    />
+
     <UDropdownMenu
+      v-else
       :items="options"
       :content="{
         align: 'end',
@@ -121,6 +173,7 @@ const options = ref<DropdownMenuItem[]>([
     </UDropdownMenu>
 
     <LazyShoppingListDesktopByIdModalEdit
+      v-if="!ingredient.status"
       v-model="open"
       :ingredient="ingredient"
     />

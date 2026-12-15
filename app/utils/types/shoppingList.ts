@@ -9,6 +9,13 @@ export interface IShoppingListItem {
   quantity: string | null
   shoppingListId: number
   unit: string | null
+  /**
+   * Lines added by hand are shown before the server saves them:
+   * 'pending' while the request runs, 'failed' if it did not go through
+   */
+  status?: 'pending' | 'failed'
+  /** Stable key of a line added here, kept once the server gives it an id */
+  localKey?: string
 }
 
 export interface IShoppingListMeal {

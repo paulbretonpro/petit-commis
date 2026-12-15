@@ -2,12 +2,10 @@
 const route = useRoute()
 const shoppingListId = computed(() => Number(route.params.id))
 
-const { fetchShoppingListItem } = useShoppingListItemStore()
-const toast = useToast()
+const { addManualItem } = useShoppingListItemStore()
 
 const open = ref(false)
 const name = ref('')
-const pending = ref(false)
 const input = useTemplateRef('input')
 
 const start = async () => {
@@ -21,35 +19,20 @@ const close = () => {
   name.value = ''
 }
 
-const handleAdd = async () => {
+// The line shows up at once and saves in the background: no waiting
+// between two lines. A line that fails offers a retry at its end.
+const handleAdd = () => {
   const text = name.value.trim()
-  if (!text || pending.value) return
+  if (!text) return
 
-  pending.value = true
-
-  try {
-    await $fetch(`/api/shopping-list/${shoppingListId.value}/item`, {
-      method: 'POST',
-      body: { name: text },
-    })
-    await fetchShoppingListItem(shoppingListId.value)
-    // Stay open so several lines can be typed in a row
-    name.value = ''
-  } catch {
-    toast.add({
-      title: 'Ajout impossible',
-      description: `« ${text} » n'a pas pu être ajouté à la liste. Réessayez dans un instant.`,
-      color: 'error',
-    })
-  } finally {
-    pending.value = false
-    await nextTick()
-    input.value?.inputRef?.focus()
-  }
+  addManualItem(shoppingListId.value, text)
+  // Stay open so several lines can be typed in a row
+  name.value = ''
+  input.value?.inputRef?.focus()
 }
 
 const handleBlur = () => {
-  if (!name.value.trim() && !pending.value) close()
+  if (!name.value.trim()) close()
 }
 </script>
 
@@ -72,7 +55,6 @@ const handleBlur = () => {
       placeholder="Ex. : 6 œufs, papier toilette…"
       aria-label="Nouvelle ligne de la liste"
       maxlength="120"
-      :disabled="pending"
       :ui="{ base: 'px-0' }"
       @keydown.esc="close"
       @blur="handleBlur"
@@ -81,7 +63,6 @@ const handleBlur = () => {
       type="submit"
       icon="material-symbols:check-rounded"
       aria-label="Ajouter la ligne"
-      :loading="pending"
       :disabled="!name.trim()"
     />
   </form>
