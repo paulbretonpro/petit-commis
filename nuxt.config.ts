@@ -28,7 +28,6 @@ export default defineNuxtConfig({
     '/': { prerender: true },
     '/login': { prerender: true },
     '/signup': { prerender: true },
-    '/confirm': { prerender: true },
   },
   supabase: {
     redirect: true,
