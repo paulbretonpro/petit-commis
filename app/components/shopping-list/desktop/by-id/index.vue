@@ -40,19 +40,49 @@ const actions = [
 // element and its tick survive the save
 const keyOf = (item: IShoppingListItem) => item.localKey ?? `item-${item.id}`
 
-// Ticks are kept on this page only (not saved)
-const checkedKeys = ref<Set<string>>(new Set())
+const { setChecked: saveChecked, uncheckAll: saveUncheckAll } =
+  useShoppingListItemStore()
+const toast = useToast()
 
-const isChecked = (item: IShoppingListItem) =>
-  checkedKeys.value.has(keyOf(item))
-const setChecked = (item: IShoppingListItem, value: boolean) => {
-  const next = new Set(checkedKeys.value)
-  if (value) next.add(keyOf(item))
-  else next.delete(keyOf(item))
-  checkedKeys.value = next
+// Ticks are saved and shared with the household: shown at once, put back
+// with a retry if the server refuses
+const isChecked = (item: IShoppingListItem) => item.checked
+const setChecked = async (item: IShoppingListItem, value: boolean) => {
+  if (await saveChecked(item, value)) return
+
+  const name = getShoppingItemName(item)
+  toast.add({
+    title: value ? 'Coche non enregistrée' : 'Décoche non enregistrée',
+    description: `« ${name} » n'a pas pu être ${value ? 'mis dans le panier' : 'retiré du panier'}.`,
+    color: 'error',
+    actions: [
+      {
+        label: 'Réessayer',
+        icon: 'material-symbols:refresh-rounded',
+        onClick: () => {
+          setChecked(item, value)
+        },
+      },
+    ],
+  })
 }
-const uncheckAll = () => {
-  checkedKeys.value = new Set()
+const uncheckAll = async () => {
+  if (await saveUncheckAll(props.shoppingListId)) return
+
+  toast.add({
+    title: 'Liste non décochée',
+    description: "Les articles du panier n'ont pas pu être décochés.",
+    color: 'error',
+    actions: [
+      {
+        label: 'Réessayer',
+        icon: 'material-symbols:refresh-rounded',
+        onClick: () => {
+          uncheckAll()
+        },
+      },
+    ],
+  })
 }
 
 const toBuy = computed(() =>

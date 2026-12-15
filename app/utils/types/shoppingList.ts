@@ -9,6 +9,8 @@ export interface IShoppingListItem {
   quantity: string | null
   shoppingListId: number
   unit: string | null
+  /** In the cart: saved, so the whole household sees it */
+  checked: boolean
   /**
    * Lines added by hand are shown before the server saves them:
    * 'pending' while the request runs, 'failed' if it did not go through

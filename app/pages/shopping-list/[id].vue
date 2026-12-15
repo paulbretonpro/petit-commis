@@ -50,6 +50,9 @@ const refresh = async () => {
 }
 
 onMounted(load)
+
+// Ticks and lines of the other members of the household, live
+useShoppingListLive(id, refresh)
 </script>
 
 <template>
