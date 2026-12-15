@@ -10,10 +10,7 @@ const user = useSupabaseUser()
     <div class="mx-auto space-y-6 w-full md:w-1/2">
       <UUser
         :name="user?.email"
-        description="Meilleur(e) cuisinier(e)"
-        :avatar="{
-          src: 'https://i.pravatar.cc/150?u=john-doe',
-        }"
+        :avatar="{ alt: user?.email }"
         size="xl"
       />
       <HouseholdSettingsCard />
