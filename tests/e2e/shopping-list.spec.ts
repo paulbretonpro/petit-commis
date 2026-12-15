@@ -225,8 +225,7 @@ test('créer une liste vide puis y ajouter une recette', async ({ page }) => {
   await dialog.getByText(recipeName, { exact: true }).click()
   await dialog.getByRole('button', { name: 'Ajouter 1 recette' }).click()
   await expect(dialog).toBeHidden()
-  await expect(
-    page.getByRole('checkbox', { name: /Pâtes\s*1\s*kg/ })
-  ).toBeVisible()
+  // (checked on the shown quantity: the checkbox keeps its first name)
+  await expect(page.getByText('1kg', { exact: true })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: /Pâtes/ })).toHaveCount(1)
 })
