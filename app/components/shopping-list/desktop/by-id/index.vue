@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import type { IShoppingListItem } from '~/utils/types/shoppingList'
+import type {
+  IShoppingListItem,
+  IShoppingListMeal,
+} from '~/utils/types/shoppingList'
 
 defineProps<{
   ingredients: IShoppingListItem[]
+  meals?: IShoppingListMeal[]
   pending: boolean
   error?: boolean
 }>()
@@ -14,6 +18,7 @@ const emit = defineEmits<{
 
 <template>
   <div class="max-w-96 mx-auto space-y-4">
+    <ShoppingListDesktopByIdMeals v-if="!pending && meals?.length" :meals />
     <div
       class="flex flex-col border border-gray-200 dark:border-neutral-800 rounded-lg divide-y divide-gray-200 dark:divide-neutral-800"
     >

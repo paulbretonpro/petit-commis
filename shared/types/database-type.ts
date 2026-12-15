@@ -7,6 +7,7 @@ export enum TableEnum {
   STEPS_RECIPES = 'steps_recipes',
   SHOPPING_LIST = 'shopping_list',
   SHOPPING_LIST_INGREDIENTS = 'shopping_list_recipe',
+  SHOPPING_LIST_MEALS = 'shopping_list_meal',
 }
 
 export enum BucketStorage {
