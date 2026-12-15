@@ -53,7 +53,7 @@ const isWeekEmpty = computed(() =>
 
 const {
   data: recipesPlanned,
-  pending,
+  status,
   error,
   refresh,
 } = useAsyncData(
@@ -77,6 +77,12 @@ const {
     immediate: true,
     watch: [currentWeekDate],
   }
+)
+
+// The week is only fetched in the browser: the server renders the skeleton
+// ("idle"), and so must the hydration, or the page breaks on a full load.
+const loading = computed(
+  () => status.value === 'idle' || status.value === 'pending'
 )
 
 const prevWeek = () => {
@@ -114,7 +120,7 @@ const setRecipeDay = (day: CalendarDate) => {
     </div>
 
     <!-- Chargement -->
-    <PlanningMobileSkeleton v-if="pending" />
+    <PlanningMobileSkeleton v-if="loading" />
 
     <SharedEmptyState
       v-else-if="error"
