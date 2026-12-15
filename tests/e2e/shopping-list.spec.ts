@@ -50,11 +50,13 @@ test('cocher et retirer un ingrédient de la liste de courses', async ({
     `/recipes/${recipe.id}`
   )
 
-  // A ticked line moves to the « Dans le panier » group, still ticked
+  // A ticked line moves to the « Dans le panier » card, still ticked
   const tomato = page.getByRole('checkbox', { name: /Tomate/ })
   await tomato.check()
   await expect(tomato).toBeChecked()
-  await expect(page.getByText(/Dans le panier · 1/)).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Dans le panier' })
+  ).toBeVisible()
 
   await page.getByRole('button', { name: /Actions pour « Pâtes »/ }).click()
   await page.getByRole('menuitem', { name: 'Supprimer' }).click()
