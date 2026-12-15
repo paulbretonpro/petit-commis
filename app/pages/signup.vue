@@ -124,10 +124,6 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
     description="Gratuit, en quelques secondes."
   >
     <div class="space-y-6">
-      <AuthGoogleButton label="S'inscrire avec Google" />
-
-      <USeparator label="ou avec un email" />
-
       <UAuthForm
         :schema
         :fields
@@ -138,6 +134,10 @@ const onSubmit = async (payload: FormSubmitEvent<Schema>) => {
         }"
         @submit="onSubmit"
       />
+
+      <USeparator label="ou" />
+
+      <AuthGoogleButton label="S'inscrire avec Google" />
     </div>
 
     <p class="text-center text-muted">
