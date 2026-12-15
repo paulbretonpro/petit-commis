@@ -12,6 +12,7 @@ const props = defineProps<{
 const { canDelete } = useRecipeRights(() => props.recipe)
 
 const deleteOpen = ref(false)
+const { stacked } = useBottomNav()
 
 const moreItems = computed<DropdownMenuItem[][]>(() => {
   const groups: DropdownMenuItem[][] = []
@@ -35,7 +36,11 @@ const moreItems = computed<DropdownMenuItem[][]>(() => {
 
 <template>
   <div
-    class="fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-default bg-default/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    :class="
+      stacked
+        ? 'fixed inset-x-0 z-[60] px-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto flex max-w-md items-center gap-2 [&_button]:shadow-lg'
+        : 'fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-default bg-default/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'
+    "
   >
     <div class="flex-1 min-w-0">
       <ButtonAddToPlanning :recipe-id="recipe.id" variant="solid" size="lg" />

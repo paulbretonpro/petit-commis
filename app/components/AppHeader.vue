@@ -33,7 +33,12 @@ const items = computed<NavigationMenuItem[]>(() => [
 </script>
 
 <template>
-  <UHeader title="Petit commis" to="/home" mode="drawer">
+  <UHeader
+    title="Petit commis"
+    to="/home"
+    mode="drawer"
+    :toggle="isMobile ? false : undefined"
+  >
     <template #title>
       <UIcon
         name="material-symbols:chef-hat-outline-rounded"

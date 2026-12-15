@@ -1,12 +1,17 @@
 <script setup lang="ts">
 const { isMobile } = useDevice()
+const { visible: bottomNav } = useBottomNav()
 </script>
 
 <template>
   <div>
     <AppHeader />
     <UMain>
-      <UContainer v-if="isMobile" class="pt-4 pb-16">
+      <UContainer
+        v-if="isMobile"
+        class="pt-4"
+        :class="bottomNav ? 'pb-28' : 'pb-16'"
+      >
         <slot />
       </UContainer>
 
@@ -14,5 +19,6 @@ const { isMobile } = useDevice()
         <slot />
       </UContainer>
     </UMain>
+    <AppBottomNav />
   </div>
 </template>

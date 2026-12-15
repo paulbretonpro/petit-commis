@@ -48,6 +48,7 @@ const handleError = (event: FormErrorEvent) => {
     document.getElementById(event.errors[0].id)?.focus()
   }
 }
+const { stacked: bottomNav } = useBottomNav()
 </script>
 
 <template>
@@ -159,7 +160,12 @@ const handleError = (event: FormErrorEvent) => {
 
     <!-- Bouton fixe en bas de l'écran sur mobile -->
     <div
-      class="md:hidden fixed inset-x-0 bottom-0 z-10 p-4 bg-default/90 backdrop-blur border-t border-default"
+      class="md:hidden"
+      :class="
+        bottomNav
+          ? 'fixed inset-x-0 z-[60] px-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto max-w-md [&_button]:shadow-lg'
+          : 'fixed inset-x-0 bottom-0 z-10 p-4 bg-default/90 backdrop-blur border-t border-default'
+      "
     >
       <UButton
         type="submit"
