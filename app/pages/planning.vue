@@ -4,7 +4,7 @@ const { isMobile } = useDevice()
 
 <template>
   <div class="space-y-4">
-    <PageHeader title="Planning" />
+    <PageHeader title="Planning" root />
     <LazyPlanningMobile v-if="isMobile" />
     <LazyPlanningDesktop v-else />
   </div>

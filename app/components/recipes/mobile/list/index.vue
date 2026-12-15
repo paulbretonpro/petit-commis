@@ -19,7 +19,7 @@ watch(() => filters.value.search, fetchRecipesDebounce)
 </script>
 
 <template>
-  <PageHeader title="Recettes">
+  <PageHeader title="Recettes" root>
     <NuxtLink to="/recipes/create">
       <UButton
         label="Créer"

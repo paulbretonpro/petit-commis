@@ -50,6 +50,16 @@ const items = computed<NavigationMenuItem[]>(() => [
     <UNavigationMenu :items />
 
     <template #right>
+      <!-- Phone: the profile sits here, the other pages in the bottom bar -->
+      <UButton
+        v-if="isMobile"
+        to="/profile"
+        icon="material-symbols:account-circle-outline"
+        :variant="route.path.startsWith('/profile') ? 'soft' : 'ghost'"
+        :color="route.path.startsWith('/profile') ? 'primary' : 'neutral'"
+        size="xl"
+        aria-label="Profil"
+      />
       <NuxtLink v-if="isMobile === false" to="/recipes/create">
         <UButton
           label="Créer une recette"

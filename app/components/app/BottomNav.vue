@@ -1,17 +1,11 @@
 <script setup lang="ts">
 // Phone navigation: a floating bar at the bottom of every page, within
-// thumb reach. Buttons that pages fix at the bottom float just above it
+// thumb reach. Home is the header's logo, the profile a button at its right. Buttons that pages fix at the bottom float just above it
 // (BOTTOM_NAV_STACK_CLASS).
 const route = useRoute()
 const { visible, isSubPage } = useBottomNav()
 
 const items = computed(() => [
-  {
-    label: 'Accueil',
-    to: '/home',
-    icon: 'material-symbols:home-outline-rounded',
-    active: route.path === '/home',
-  },
   {
     label: 'Recettes',
     to: '/recipes',
@@ -29,12 +23,6 @@ const items = computed(() => [
     to: '/shopping-list',
     icon: 'material-symbols:shopping-cart-outline-rounded',
     active: route.path.startsWith('/shopping-list'),
-  },
-  {
-    label: 'Profil',
-    to: '/profile',
-    icon: 'material-symbols:settings-outline',
-    active: route.path.startsWith('/profile'),
   },
 ])
 </script>
