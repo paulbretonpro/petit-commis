@@ -2,12 +2,13 @@ import type { IIngredient } from '~~/server/api/ingredients/type'
 
 export interface IShoppingListItem {
   id: number
-  ingredient: IIngredient
-  ingredientId?: number
-  ingredientName?: string
-  quantity: string
+  /** null for a line added by hand */
+  ingredient: IIngredient | null
+  ingredientId: number | null
+  ingredientName: string | null
+  quantity: string | null
   shoppingListId: number
-  unit: string
+  unit: string | null
 }
 
 export interface IShoppingListMeal {

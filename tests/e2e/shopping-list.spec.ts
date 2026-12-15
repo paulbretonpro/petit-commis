@@ -63,3 +63,59 @@ test('cocher et retirer un ingrédient de la liste de courses', async ({
   await expect(page.getByText('Pâtes', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Tomate', { exact: true })).toBeVisible()
 })
+
+test('ajouter des lignes à cocher dans la liste de courses', async ({
+  page,
+}) => {
+  const user = await createTestUser('courses-lignes')
+  const householdId = await getHouseholdId(user.id)
+  const recipe = await createRecipeWithIngredients(
+    user.id,
+    `Lignes ${Date.now()}`
+  )
+  const date = isoDate(3)
+  await planMeal({
+    userId: user.id,
+    householdId,
+    date,
+    type: 0,
+    recipeId: recipe.id,
+  })
+
+  const client = await userClient(user)
+  const { data: listId, error } = await client.rpc(
+    'generate_and_insert_shopping_list',
+    { p_household_id: householdId, p_dates: [date] }
+  )
+  expect(error).toBeNull()
+
+  await loginAs(page, user)
+  await page.goto(`/shopping-list/${listId}`)
+  await expect(page.getByRole('checkbox', { name: /Pâtes/ })).toBeVisible()
+
+  // Two lines typed in a row: the field stays open after each one
+  await page.getByRole('button', { name: 'Ajouter une ligne' }).click()
+  const input = page.getByRole('textbox', {
+    name: 'Nouvelle ligne de la liste',
+  })
+  await input.fill('Papier toilette')
+  await input.press('Enter')
+  await expect(
+    page.getByRole('checkbox', { name: 'Papier toilette' })
+  ).toBeVisible()
+  await input.fill('6 œufs')
+  await input.press('Enter')
+
+  const eggs = page.getByRole('checkbox', { name: '6 œufs' })
+  await expect(eggs).toBeVisible()
+  await eggs.check()
+  await expect(eggs).toBeChecked()
+
+  // Saved: still there after a reload, after the recipe's ingredients
+  await page.reload()
+  const labels = page.getByRole('checkbox')
+  await expect(labels.last()).toHaveAccessibleName('6 œufs')
+  await expect(
+    page.getByRole('checkbox', { name: 'Papier toilette' })
+  ).toBeVisible()
+})

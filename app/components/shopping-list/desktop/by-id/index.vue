@@ -50,9 +50,10 @@ const emit = defineEmits<{
         v-else
         icon="material-symbols:shopping-cart-outline-rounded"
         title="Cette liste est vide"
-        description="Les jours choisis ne contenaient aucune recette avec des ingrédients."
+        description="Ajoutez ce qu'il vous faut ligne par ligne."
       />
+
+      <ShoppingListDesktopByIdAddItem v-if="!pending && !error" />
     </div>
-    <ShoppingListDesktopByIdButtonAddIngredient />
   </div>
 </template>

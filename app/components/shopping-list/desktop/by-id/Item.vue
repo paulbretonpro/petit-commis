@@ -30,7 +30,7 @@ const handleDelete = async () => {
   } catch {
     toast.add({
       title: 'Suppression impossible',
-      description: `« ${props.ingredient.ingredient.name} » n'a pas pu être retiré de la liste. Réessayez dans un instant.`,
+      description: `« ${getShoppingItemName(props.ingredient)} » n'a pas pu être retiré de la liste. Réessayez dans un instant.`,
       color: 'error',
     })
   } finally {
@@ -58,8 +58,12 @@ const options = ref<DropdownMenuItem[]>([
     <UCheckbox v-model="isCheck" size="xl">
       <template #label>
         <div :class="{ 'line-through opacity-30': isCheck }">
-          {{ Number(ingredient.quantity) }}{{ ingredient.unit }}
-          <span class="font-semibold">{{ ingredient.ingredient.name }}</span>
+          <span v-if="getShoppingItemQuantity(ingredient)" class="mr-1">{{
+            getShoppingItemQuantity(ingredient)
+          }}</span>
+          <span class="font-semibold">{{
+            getShoppingItemName(ingredient)
+          }}</span>
         </div>
       </template>
     </UCheckbox>
