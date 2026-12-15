@@ -26,10 +26,19 @@ export default defineEventHandler(async (event) => {
   const { data } = await client
     .from(TableEnum.SHOPPING_LIST_INGREDIENTS)
     .select(
-      'id, shopping_list_id, quantity, unit, ingredient:ingredients(*), ingredient_name, ingredient_id)'
+      'id, shopping_list_id, quantity, unit, ingredient:ingredients(*), ingredient_name, ingredient_id'
     )
     .eq('shopping_list_id', shoppingId)
     .order('ingredient_name', { ascending: true })
+    .order('id', { ascending: true })
 
-  return useChangeCaseObject(data || [])
+  // Ingredients from the recipes first (by name), then the lines added by
+  // hand, in the order they were added
+  const items = (data || []).sort(
+    (a, b) =>
+      Number(a.ingredient_id === null) - Number(b.ingredient_id === null) ||
+      (a.ingredient_id === null ? a.id - b.id : 0)
+  )
+
+  return useChangeCaseObject(items)
 })

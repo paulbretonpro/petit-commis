@@ -5,8 +5,10 @@ import { getRequiredUrlParams } from '~~/server/functions/check-params'
 import { TableEnum } from '~~/shared/types/database-type'
 
 const BodySchema = z.object({
-  quantity: z.string(),
+  quantity: z.string().nullable(),
   unit: z.string().nullable(),
+  // Only for the lines added by hand: their text can be changed
+  name: z.string().trim().min(1).max(120).optional(),
 })
 
 export default defineEventHandler(async (event) => {
@@ -21,6 +23,7 @@ export default defineEventHandler(async (event) => {
     .update({
       quantity: body.quantity,
       unit: body.unit,
+      ...(body.name ? { ingredient_name: body.name } : {}),
     })
     .eq('id', shoppingListItemId)
 

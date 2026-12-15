@@ -11,12 +11,19 @@ const { fetchShoppingListItem } = useShoppingListItemStore()
 const toast = useToast()
 
 const pending = ref(false)
+// A line added by hand has no ingredient: its text can be changed
+const isManual = computed(() => props.ingredient.ingredientId === null)
 const form = ref<{
-  quantity: number
-  unit: string
+  name: string
+  quantity: number | null
+  unit: string | undefined
 }>({
-  quantity: Number(props.ingredient.quantity),
-  unit: props.ingredient.unit,
+  name: getShoppingItemName(props.ingredient),
+  quantity:
+    props.ingredient.quantity === null
+      ? null
+      : Number(props.ingredient.quantity),
+  unit: props.ingredient.unit ?? undefined,
 })
 
 const handleUpdateItem = async () => {
@@ -28,8 +35,10 @@ const handleUpdateItem = async () => {
       {
         method: 'PUT',
         body: {
-          ...form.value,
-          quantity: String(form.value.quantity),
+          quantity:
+            form.value.quantity === null ? null : String(form.value.quantity),
+          unit: form.value.unit ?? null,
+          ...(isManual.value ? { name: form.value.name.trim() } : {}),
         },
       }
     )
@@ -39,7 +48,7 @@ const handleUpdateItem = async () => {
   } catch {
     toast.add({
       title: 'Modification non enregistrée',
-      description: `« ${props.ingredient.ingredient.name} » n'a pas pu être mis à jour. Réessayez dans un instant.`,
+      description: `« ${getShoppingItemName(props.ingredient)} » n'a pas pu être mis à jour. Réessayez dans un instant.`,
       color: 'error',
     })
   } finally {
@@ -50,9 +59,19 @@ const handleUpdateItem = async () => {
 
 <template>
   <UModal v-model:open="open">
-    <template #title>Modifier l'ingrédient</template>
+    <template #title>{{
+      isManual ? 'Modifier la ligne' : "Modifier l'ingrédient"
+    }}</template>
 
     <template #body>
+      <UInput
+        v-if="isManual"
+        v-model="form.name"
+        class="w-full mb-4"
+        placeholder="Texte de la ligne"
+        aria-label="Texte de la ligne"
+        maxlength="120"
+      />
       <div class="grid md:grid-cols-[1fr_1fr] gap-4">
         <UInputNumber v-model="form.quantity" placeholder="Quantité" :min="1" />
         <USelect v-model="form.unit" placeholder="Unité" :items="UNITS" />
@@ -71,7 +90,11 @@ const handleUpdateItem = async () => {
           "
           >Annuler</UButton
         >
-        <UButton block :loading="pending" @click="handleUpdateItem"
+        <UButton
+          block
+          :loading="pending"
+          :disabled="isManual && !form.name.trim()"
+          @click="handleUpdateItem"
           >Confirmer</UButton
         >
       </div>
