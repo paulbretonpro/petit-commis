@@ -56,15 +56,18 @@ const handleBlur = () => {
 <template>
   <form
     v-if="open"
-    class="p-4 flex gap-4 items-center"
+    class="ps-4 pe-2 py-2 flex gap-3 items-center"
     aria-label="Nouvelle ligne"
     @submit.prevent="handleAdd"
   >
-    <UCheckbox size="xl" disabled aria-hidden="true" tabindex="-1" />
+    <span
+      class="size-5 shrink-0 rounded-full border-2 border-dashed border-accented"
+      aria-hidden="true"
+    />
     <UInput
       ref="input"
       v-model="name"
-      class="flex-1 -ms-2"
+      class="flex-1"
       variant="none"
       placeholder="Ex. : 6 œufs, papier toilette…"
       aria-label="Nouvelle ligne de la liste"
@@ -88,7 +91,7 @@ const handleBlur = () => {
     color="primary"
     icon="material-symbols:add"
     variant="ghost"
-    class="p-4 rounded-none"
+    class="ps-3.5 py-3.5 rounded-none justify-start gap-3"
     block
     label="Ajouter une ligne"
     @click="start"

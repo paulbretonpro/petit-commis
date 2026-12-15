@@ -38,9 +38,9 @@ test('cocher et retirer un ingrédient de la liste de courses', async ({
   await loginAs(page, user)
   await page.goto(`/shopping-list/${listId}`)
 
-  // 500 g de pâtes et 3 tomates
+  // 500 g de pâtes et 3 tomates: name first, then the quantity
   await expect(
-    page.getByRole('checkbox', { name: /500\s*g\s*Pâtes/ })
+    page.getByRole('checkbox', { name: /Pâtes\s*500\s*g/ })
   ).toBeVisible()
 
   // The meals the list was built from, above the list
@@ -50,14 +50,13 @@ test('cocher et retirer un ingrédient de la liste de courses', async ({
     `/recipes/${recipe.id}`
   )
 
+  // A ticked line moves to the « Dans le panier » group, still ticked
   const tomato = page.getByRole('checkbox', { name: /Tomate/ })
   await tomato.check()
   await expect(tomato).toBeChecked()
+  await expect(page.getByText(/Dans le panier · 1/)).toBeVisible()
 
-  const pastaRow = page
-    .locator('div.p-4.flex.gap-4')
-    .filter({ hasText: 'Pâtes' })
-  await pastaRow.getByRole('button').last().click()
+  await page.getByRole('button', { name: /Actions pour « Pâtes »/ }).click()
   await page.getByRole('menuitem', { name: 'Supprimer' }).click()
 
   await expect(page.getByText('Pâtes', { exact: true })).toHaveCount(0)

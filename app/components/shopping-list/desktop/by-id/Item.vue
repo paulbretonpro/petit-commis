@@ -6,14 +6,19 @@ const props = defineProps<{
   ingredient: IShoppingListItem
 }>()
 
+// Ticked state lives in the list, which sorts and counts the lines
+const checked = defineModel<boolean>('checked', { default: false })
+
 const { fetchShoppingListItem } = useShoppingListItemStore()
 const toast = useToast()
 
 const route = useRoute()
 
 const open = ref(false)
-const isCheck = ref(false)
 const pending = ref(false)
+
+const name = computed(() => getShoppingItemName(props.ingredient))
+const quantity = computed(() => getShoppingItemQuantity(props.ingredient))
 
 const handleDelete = async () => {
   pending.value = true
@@ -30,7 +35,7 @@ const handleDelete = async () => {
   } catch {
     toast.add({
       title: 'Suppression impossible',
-      description: `« ${getShoppingItemName(props.ingredient)} » n'a pas pu être retiré de la liste. Réessayez dans un instant.`,
+      description: `« ${name.value} » n'a pas pu être retiré de la liste. Réessayez dans un instant.`,
       color: 'error',
     })
   } finally {
@@ -54,17 +59,44 @@ const options = ref<DropdownMenuItem[]>([
 </script>
 
 <template>
-  <div class="p-4 flex gap-4 items-center">
-    <UCheckbox v-model="isCheck" size="xl">
+  <li
+    class="group flex items-center gap-1 ps-4 pe-2 transition-colors hover:bg-elevated/50"
+    :class="{ 'opacity-50 pointer-events-none': pending }"
+  >
+    <UCheckbox
+      v-model="checked"
+      size="xl"
+      icon="material-symbols:check-rounded"
+      class="flex-1 min-w-0 py-3.5"
+      :ui="{
+        root: 'items-center',
+        base: 'rounded-full',
+        wrapper: 'flex-1 min-w-0 ms-3',
+        label: 'flex items-center gap-3 cursor-pointer',
+      }"
+    >
       <template #label>
-        <div :class="{ 'line-through opacity-30': isCheck }">
-          <span v-if="getShoppingItemQuantity(ingredient)" class="mr-1">{{
-            getShoppingItemQuantity(ingredient)
-          }}</span>
-          <span class="font-semibold">{{
-            getShoppingItemName(ingredient)
-          }}</span>
-        </div>
+        <span
+          class="flex-1 min-w-0 truncate transition-colors"
+          :class="
+            checked
+              ? 'line-through decoration-2 decoration-primary/60 text-dimmed font-normal'
+              : 'text-highlighted font-medium'
+          "
+        >
+          {{ name }}
+        </span>
+        <span
+          v-if="quantity"
+          class="shrink-0 rounded-full px-2.5 py-0.5 text-sm tabular-nums transition-colors"
+          :class="
+            checked
+              ? 'text-dimmed bg-transparent'
+              : 'bg-primary/10 text-primary font-medium'
+          "
+        >
+          {{ quantity }}
+        </span>
       </template>
     </UCheckbox>
 
@@ -80,16 +112,17 @@ const options = ref<DropdownMenuItem[]>([
       }"
     >
       <UButton
-        class="ml-auto"
-        icon="mdi:dots-vertical"
+        icon="material-symbols:more-vert"
         variant="ghost"
         color="neutral"
+        class="text-dimmed"
+        :aria-label="`Actions pour « ${name} »`"
       />
     </UDropdownMenu>
-  </div>
 
-  <LazyShoppingListDesktopByIdModalEdit
-    v-model="open"
-    :ingredient="ingredient"
-  />
+    <LazyShoppingListDesktopByIdModalEdit
+      v-model="open"
+      :ingredient="ingredient"
+    />
+  </li>
 </template>
