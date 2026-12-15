@@ -6,12 +6,6 @@ defineProps<{
   day: CalendarDate
   lunch?: IPlanning
   dinner?: IPlanning
-  editMode?: boolean
-  isSelected: boolean
-}>()
-
-const emit = defineEmits<{
-  'select-day': [CalendarDate]
 }>()
 </script>
 
@@ -24,13 +18,8 @@ const emit = defineEmits<{
       {{ day.day }}
     </div>
 
-    <UCheckbox
-      v-if="editMode"
-      :model-value="isSelected"
-      @click.prevent.stop="emit('select-day', day)"
-    />
     <UButton
-      v-else-if="(lunch || dinner) && isBeforeToday(day)"
+      v-if="(lunch || dinner) && isBeforeToday(day)"
       icon="fa6-solid:pen"
       size="xs"
       variant="ghost"

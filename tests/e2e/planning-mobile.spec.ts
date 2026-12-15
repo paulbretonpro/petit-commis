@@ -16,9 +16,7 @@ test.use({
   storageState: { cookies: [], origins: [] },
 })
 
-test('sur mobile, sélectionner les jours du planning pour créer la liste de courses', async ({
-  page,
-}) => {
+test('sur mobile, toucher un jour ouvre son édition', async ({ page }) => {
   const user = await createTestUser('planning-mobile')
   const householdId = await getHouseholdId(user.id)
   const recipeName = `Mobile ${Date.now()}`
@@ -36,33 +34,11 @@ test('sur mobile, sélectionner les jours du planning pour créer la liste de co
   await page.goto('/planning')
   await expect(page.getByText(recipeName)).toBeVisible()
 
-  await page.getByRole('button', { name: 'Créer', exact: true }).click()
+  // No shopping list creation from the planning anymore
   await expect(
-    page.getByText('Choisissez les jours de la liste de courses')
-  ).toBeVisible()
+    page.getByRole('button', { name: 'Créer', exact: true })
+  ).toHaveCount(0)
 
-  // Tapping the day card selects it instead of opening the day editor
   await page.getByText(recipeName).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Terminer (1)' })).toBeVisible()
-
-  // Tapping it again unselects it, the checkbox selects it back
-  await page.getByText(recipeName).click()
-  await expect(
-    page.getByRole('button', { name: 'Terminer', exact: true })
-  ).toBeVisible()
-  const [, month, day] = isoDate(0).split('-').map(Number)
-  await page
-    .getByRole('checkbox', { name: `Sélectionner le ${day}/${month}` })
-    .click()
-
-  await page.getByRole('button', { name: 'Terminer (1)' }).click()
-  await expect(page).toHaveURL(/\/shopping-list$/)
-  // The newest list carries the « Dernière » badge
-  await page
-    .getByRole('main')
-    .getByRole('link')
-    .filter({ hasText: 'Dernière' })
-    .click()
-  await expect(page.getByText('Pâtes', { exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Modifier' })).toBeVisible()
 })
