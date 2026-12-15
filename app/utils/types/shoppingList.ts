@@ -20,3 +20,11 @@ export interface IShoppingListMeal {
   recipeName: string | null
   note: string | null
 }
+
+/** A list as /api/shopping-list returns it, with what it holds */
+export interface IShoppingListSummary {
+  id: number
+  createdAt: string
+  itemCount: number
+  meals: Pick<IShoppingListMeal, 'date' | 'type' | 'recipeName' | 'note'>[]
+}
