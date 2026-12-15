@@ -42,17 +42,47 @@ const toBuy = computed(() =>
 const inCart = computed(() =>
   props.ingredients.filter((item) => isChecked(item))
 )
-// Lines to buy, the add row, then the « Dans le panier » group
-const rows = computed(() => [
-  ...toBuy.value.map((item) => ({ key: keyOf(item), item })),
-  { key: 'add', item: null },
-  ...(inCart.value.length
+type Row = {
+  key: string
+  item: IShoppingListItem | null
+  /** Rounded top / bottom: first and last row of its card */
+  first?: boolean
+  last?: boolean
+}
+
+// Two cards drawn from one keyed list: the lines to buy and the add row,
+// then « Dans le panier ». A ticked line keeps its element and only moves
+// down, so focus and the check state stay with it.
+const rows = computed<Row[]>(() => {
+  const list: Row[] = [
+    ...(total.value === 0 ? [{ key: 'empty', item: null }] : []),
+    ...(done.value ? [{ key: 'done', item: null }] : []),
+    ...toBuy.value.map((item) => ({ key: keyOf(item), item })),
+    { key: 'add', item: null },
+  ]
+  const cart: Row[] = inCart.value.length
     ? [
         { key: 'cart', item: null },
         ...inCart.value.map((item) => ({ key: keyOf(item), item })),
       ]
-    : []),
-])
+    : []
+
+  for (const group of [list, cart]) {
+    if (!group.length) continue
+    group[0]!.first = true
+    group.at(-1)!.last = true
+  }
+
+  return [...list, ...cart]
+})
+
+const rowClass = (row: Row) => [
+  'bg-default border-x border-t border-default',
+  row.first && 'rounded-t-xl',
+  row.last && 'rounded-b-xl border-b shadow-sm overflow-hidden',
+  row.key === 'cart' && 'mt-5',
+]
+
 const total = computed(() => props.ingredients.length)
 const done = computed(() => total.value > 0 && toBuy.value.length === 0)
 
@@ -131,6 +161,7 @@ const subtitle = computed(() => {
         </div>
 
         <div
+          v-if="pending || error"
           class="rounded-xl ring ring-default bg-default shadow-sm overflow-hidden"
         >
           <ul v-if="pending" class="divide-y divide-default">
@@ -138,7 +169,7 @@ const subtitle = computed(() => {
           </ul>
 
           <SharedEmptyState
-            v-else-if="error"
+            v-else
             error
             icon="material-symbols:error-outline-rounded"
             title="Impossible de charger la liste"
@@ -150,56 +181,58 @@ const subtitle = computed(() => {
               @click="emit('retry')"
             />
           </SharedEmptyState>
-
-          <template v-else>
-            <SharedEmptyState
-              v-if="!total"
-              icon="material-symbols:shopping-cart-outline-rounded"
-              title="Cette liste est vide"
-              description="Ajoutez ce qu'il vous faut ligne par ligne."
-            />
-
-            <SharedEmptyState
-              v-else-if="done"
-              icon="material-symbols:shopping-cart-checkout-rounded"
-              title="Courses terminées"
-              description="Tout est coché. Bon appétit !"
-              class="py-6"
-            />
-
-            <!--
-              One keyed list for both groups: a ticked line keeps its element
-              and only moves down, so focus and the check state stay with it
-            -->
-            <ul
-              v-auto-animate
-              class="divide-y divide-default"
-              :class="{ 'border-t border-default': done }"
-            >
-              <template v-for="row in rows" :key="row.key">
-                <ShoppingListDesktopByIdItem
-                  v-if="row.item"
-                  :ingredient="row.item"
-                  :checked="isChecked(row.item)"
-                  @update:checked="setChecked(row.item, $event)"
-                />
-                <li v-else-if="row.key === 'add'">
-                  <ShoppingListDesktopByIdAddItem />
-                </li>
-                <li
-                  v-else
-                  class="flex items-center gap-2 px-4 py-2 bg-elevated/60 text-xs font-semibold uppercase tracking-wide text-muted"
-                >
-                  <UIcon
-                    name="material-symbols:shopping-cart-outline-rounded"
-                    class="size-4"
-                  />
-                  Dans le panier · {{ inCart.length }}
-                </li>
-              </template>
-            </ul>
-          </template>
         </div>
+
+        <ul v-else v-auto-animate>
+          <template v-for="row in rows" :key="row.key">
+            <ShoppingListDesktopByIdItem
+              v-if="row.item"
+              :class="rowClass(row)"
+              :ingredient="row.item"
+              :checked="isChecked(row.item)"
+              @update:checked="setChecked(row.item, $event)"
+            />
+            <li v-else-if="row.key === 'add'" :class="rowClass(row)">
+              <ShoppingListDesktopByIdAddItem />
+            </li>
+            <li v-else-if="row.key === 'empty'" :class="rowClass(row)">
+              <SharedEmptyState
+                icon="material-symbols:shopping-cart-outline-rounded"
+                title="Cette liste est vide"
+                description="Ajoutez ce qu'il vous faut ligne par ligne."
+              />
+            </li>
+            <li v-else-if="row.key === 'done'" :class="rowClass(row)">
+              <SharedEmptyState
+                icon="material-symbols:shopping-cart-checkout-rounded"
+                title="Courses terminées"
+                description="Tout est coché. Bon appétit !"
+                class="py-6"
+              />
+            </li>
+            <li
+              v-else
+              :class="rowClass(row)"
+              class="flex items-center gap-2 px-4 py-3"
+            >
+              <div
+                class="flex items-center justify-center size-7 rounded-full bg-secondary/10 text-secondary"
+              >
+                <UIcon
+                  name="material-symbols:shopping-cart-checkout-rounded"
+                  class="size-4"
+                />
+              </div>
+              <h2 class="font-semibold text-highlighted">Dans le panier</h2>
+              <UBadge
+                :label="String(inCart.length)"
+                variant="soft"
+                color="secondary"
+                size="sm"
+              />
+            </li>
+          </template>
+        </ul>
       </div>
     </div>
   </div>
