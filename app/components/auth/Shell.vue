@@ -33,18 +33,10 @@ defineProps<{
     >
       <div class="mx-auto w-full max-w-sm space-y-8">
         <div class="space-y-6 text-center">
-          <NuxtLink
-            to="/"
-            class="inline-flex items-center gap-2 text-highlighted"
-          >
-            <UIcon
-              name="material-symbols:chef-hat-outline-rounded"
-              class="size-8 text-primary"
-            />
-            <span class="font-display text-2xl font-semibold">
-              Petit commis
-            </span>
-          </NuxtLink>
+          <UIcon
+            name="material-symbols:chef-hat-outline-rounded"
+            class="size-10 text-primary"
+          />
 
           <div class="space-y-1">
             <h1 class="text-2xl font-semibold text-highlighted">
