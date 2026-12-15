@@ -5,7 +5,7 @@ const user = useSupabaseUser()
 
 <template>
   <div class="flex flex-col gap-6">
-    <PageHeader title="Mes préférences" />
+    <PageHeader title="Mes préférences" root />
 
     <div class="mx-auto space-y-6 w-full md:w-1/2">
       <UUser
