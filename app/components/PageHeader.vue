@@ -5,8 +5,7 @@ defineProps<{
   wrapTitle?: boolean
 }>()
 
-const router = useRouter()
-const handleGoBack = () => router.back()
+const handleGoBack = useGoBack()
 </script>
 
 <template>
@@ -15,6 +14,7 @@ const handleGoBack = () => router.back()
       icon="material-symbols:arrow-left-alt-rounded"
       variant="ghost"
       size="xl"
+      aria-label="Retour"
       @click="handleGoBack"
     />
     <div
