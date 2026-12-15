@@ -25,7 +25,8 @@ export default defineNuxtConfig({
   },
   routeRules: {
     '/home': { ssr: false },
-    '/': { prerender: true },
+    // The old showcase page is gone: the app starts at /home
+    '/': { redirect: '/home' },
     '/login': { prerender: true },
     '/signup': { prerender: true },
   },
@@ -35,7 +36,7 @@ export default defineNuxtConfig({
       login: '/login',
       callback: '/confirm',
       include: undefined,
-      exclude: ['/', '/signup'],
+      exclude: ['/signup'],
       // A join link opened signed out comes back after the login
       saveRedirectToCookie: true,
     },
