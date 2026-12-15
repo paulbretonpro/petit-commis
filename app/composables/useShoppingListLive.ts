@@ -18,8 +18,6 @@ export default function useShoppingListLive(
     useShoppingListItemStore()
 
   let channel: RealtimeChannel | undefined
-  // A first subscription needs no catch-up: the page just loaded the list
-  let subscribedOnce = false
   let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
   // Adding recipes inserts many lines at once: one reload for all of them
@@ -39,7 +37,6 @@ export default function useShoppingListLive(
     const id = toValue(shoppingListId)
     if (!Number.isFinite(id)) return
 
-    subscribedOnce = false
     const filter = `shopping_list_id=eq.${id}`
 
     channel = supabase
@@ -75,10 +72,10 @@ export default function useShoppingListLive(
         }
       )
       .subscribe((status) => {
-        if (status !== 'SUBSCRIBED') return
-        // Back after a lost connection: changes may have been missed
-        if (subscribedOnce) scheduleRefresh()
-        subscribedOnce = true
+        // Changes made before the channel was ready (between the page load
+        // and the join, or while the connection was lost) are not sent:
+        // reload once it listens
+        if (status === 'SUBSCRIBED') scheduleRefresh()
       })
   }
 
