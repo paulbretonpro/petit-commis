@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UDrawer, UModal } from '#components'
 import { useDebounceFn } from '@vueuse/core'
 import type { IRecipe } from '~~/server/api/recipes/type'
 
@@ -13,6 +14,18 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
+
+// A drawer from the bottom on a phone, a centered modal elsewhere
+const { isMobile } = useDevice()
+const container = computed(() => (isMobile.value ? UDrawer : UModal))
+const containerUi = computed(() =>
+  isMobile.value
+    ? {
+        body: 'p-0 sm:p-0',
+        footer: 'flex-row gap-2 border-t border-default',
+      }
+    : { body: 'p-0 sm:p-0', footer: 'justify-between gap-3' }
+)
 
 const search = ref('')
 const recipes = ref<IRecipe[]>([])
@@ -103,11 +116,12 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <UModal
+  <component
+    :is="container"
     v-model:open="open"
     title="Ajouter des recettes"
     description="Leurs ingrédients s'ajoutent à la liste."
-    :ui="{ body: 'p-0 sm:p-0', footer: 'justify-between gap-3' }"
+    :ui="containerUi"
   >
     <template #body>
       <div class="p-4 pb-2 border-b border-default">
@@ -117,12 +131,15 @@ const handleSubmit = async () => {
           placeholder="Rechercher une recette"
           aria-label="Rechercher une recette"
           class="w-full"
-          autofocus
+          :autofocus="!isMobile"
           :loading
         />
       </div>
 
-      <div class="max-h-[50vh] overflow-y-auto">
+      <div
+        class="overflow-y-auto"
+        :class="isMobile ? 'max-h-[55dvh]' : 'max-h-[50vh]'"
+      >
         <SharedEmptyState
           v-if="error"
           error
@@ -181,11 +198,29 @@ const handleSubmit = async () => {
       </div>
     </template>
 
-    <template #footer>
-      <p
-        class="hidden sm:block min-w-0 text-sm text-muted truncate"
-        aria-live="polite"
-      >
+    <template v-if="isMobile" #footer>
+      <UButton
+        label="Annuler"
+        size="xl"
+        variant="outline"
+        color="neutral"
+        block
+        class="flex-1"
+        @click="open = false"
+      />
+      <UButton
+        :label="submitLabel"
+        size="xl"
+        block
+        class="flex-1"
+        :disabled="!selected.size"
+        :loading="submitting"
+        @click="handleSubmit"
+      />
+    </template>
+
+    <template v-else #footer>
+      <p class="min-w-0 min-w-0 text-sm text-muted truncate" aria-live="polite">
         <template v-if="selected.size">
           {{ [...selected.values()].join(', ') }}
         </template>
@@ -207,5 +242,5 @@ const handleSubmit = async () => {
         />
       </div>
     </template>
-  </UModal>
+  </component>
 </template>
