@@ -11,17 +11,18 @@ const createdAt = ref<string>()
 const pending = ref(true)
 const error = ref(false)
 
+const id = computed(() => Number(route.params.id as string))
+
 const load = async () => {
   pending.value = true
   error.value = false
 
   try {
-    const id = Number(route.params.id as string)
     // The meals card and the creation date are optional: a failure there
     // must not break the list
     const [, fetchedMeals, lists] = await Promise.all([
-      fetchShoppingListItem(id),
-      $fetch<IShoppingListMeal[]>(`/api/shopping-list/${id}/meals`).catch(
+      fetchShoppingListItem(id.value),
+      $fetch<IShoppingListMeal[]>(`/api/shopping-list/${id.value}/meals`).catch(
         () => []
       ),
       $fetch<{ id: number; createdAt: string }[]>('/api/shopping-list').catch(
@@ -29,12 +30,23 @@ const load = async () => {
       ),
     ])
     meals.value = fetchedMeals
-    createdAt.value = lists.find((list) => list.id === id)?.createdAt
+    createdAt.value = lists.find((list) => list.id === id.value)?.createdAt
   } catch {
     error.value = true
   } finally {
     pending.value = false
   }
+}
+
+// After recipes are added: new lines and meals, without the skeleton
+const refresh = async () => {
+  const [, fetchedMeals] = await Promise.all([
+    fetchShoppingListItem(id.value).catch(() => undefined),
+    $fetch<IShoppingListMeal[]>(`/api/shopping-list/${id.value}/meals`).catch(
+      () => meals.value
+    ),
+  ])
+  meals.value = fetchedMeals
 }
 
 onMounted(load)
@@ -47,6 +59,8 @@ onMounted(load)
     :created-at="createdAt"
     :pending
     :error
+    :shopping-list-id="id"
     @retry="load"
+    @recipes-added="refresh"
   />
 </template>

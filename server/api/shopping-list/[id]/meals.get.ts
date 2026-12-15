@@ -6,8 +6,9 @@ import { getUserHousehold } from '~~/server/functions/household'
 import { TableEnum } from '~~/shared/types/database-type'
 
 /**
- * Meals the shopping list was built from, in planning order. Lists created
- * before meals were recorded return an empty array.
+ * Meals the shopping list was built from, in planning order, then the
+ * recipes added from the list itself. Lists created before meals were
+ * recorded return an empty array.
  */
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
@@ -33,6 +34,8 @@ export default defineEventHandler(async (event) => {
     .eq('shopping_list_id', shoppingId)
     .order('date', { ascending: true })
     .order('type', { ascending: true })
+    // Recipes added by hand have no day: they keep the order they were added
+    .order('id', { ascending: true })
 
   if (error) {
     throw createError({ statusCode: 500, statusMessage: error.message })
