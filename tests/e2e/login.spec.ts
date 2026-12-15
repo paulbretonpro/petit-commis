@@ -102,3 +102,14 @@ test('le retour de Google via /confirm affiche l’accueil', async ({ page }) =>
     page.getByRole('heading', { name: /qu'est-ce qu'on mange/ })
   ).toBeVisible()
 })
+
+test('recharger l’accueil garde la session', async ({ page }) => {
+  // /home is rendered on the client only: the session comes from the cookies
+  await page.goto('/home')
+  await page.reload()
+
+  await expect(page).toHaveURL(/\/home$/)
+  await expect(
+    page.getByRole('heading', { name: /qu'est-ce qu'on mange/ })
+  ).toBeVisible()
+})
