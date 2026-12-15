@@ -245,3 +245,71 @@ test('supprimer une liste de courses depuis son menu', async ({ page }) => {
   await expect(page).toHaveURL(/\/shopping-list$/)
   await expect(page.getByText('Aucune liste de courses')).toBeVisible()
 })
+
+test('les coches sont enregistrées et partagées en direct', async ({
+  page,
+  browser,
+}) => {
+  const user = await createTestUser('courses-direct')
+  const householdId = await getHouseholdId(user.id)
+  const recipe = await createRecipeWithIngredients(
+    user.id,
+    `Direct ${Date.now()}`
+  )
+  const date = isoDate(6)
+  await planMeal({
+    userId: user.id,
+    householdId,
+    date,
+    type: 0,
+    recipeId: recipe.id,
+  })
+
+  const client = await userClient(user)
+  const { data: listId, error } = await client.rpc(
+    'generate_and_insert_shopping_list',
+    { p_household_id: householdId, p_dates: [date] }
+  )
+  expect(error).toBeNull()
+
+  // Two screens on the same list, like two members of the household
+  await loginAs(page, user)
+  await page.goto(`/shopping-list/${listId}`)
+  const other = await (
+    await browser.newContext({ storageState: { cookies: [], origins: [] } })
+  ).newPage()
+  await loginAs(other, user)
+  await other.goto(`/shopping-list/${listId}`)
+  await expect(other.getByRole('checkbox', { name: /Tomate/ })).toBeVisible()
+
+  // Ticked on one screen: in the cart on the other, without a reload
+  await page.getByRole('checkbox', { name: /Tomate/ }).check()
+  await expect(other.getByRole('checkbox', { name: /Tomate/ })).toBeChecked()
+  await expect(
+    other.getByRole('heading', { name: 'Dans le panier' })
+  ).toBeVisible()
+
+  // A line added on one screen shows up on the other
+  await page.getByRole('button', { name: 'Ajouter une ligne' }).click()
+  const input = page.getByRole('textbox', {
+    name: 'Nouvelle ligne de la liste',
+  })
+  await input.fill('Lessive')
+  await input.press('Enter')
+  await expect(
+    other.getByRole('checkbox', { name: 'Lessive', exact: true })
+  ).toBeVisible()
+
+  // Saved: still ticked after a reload
+  await page.reload()
+  await expect(page.getByRole('checkbox', { name: /Tomate/ })).toBeChecked()
+
+  // « Tout décocher » on the other screen empties the cart here too
+  await other.getByRole('button', { name: 'Tout décocher' }).click()
+  await expect(page.getByRole('checkbox', { name: /Tomate/ })).not.toBeChecked()
+  await expect(
+    page.getByRole('heading', { name: 'Dans le panier' })
+  ).toHaveCount(0)
+
+  await other.context().close()
+})

@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
   const { data } = await client
     .from(TableEnum.SHOPPING_LIST_INGREDIENTS)
     .select(
-      'id, shopping_list_id, quantity, unit, ingredient:ingredients(*), ingredient_name, ingredient_id'
+      'id, shopping_list_id, quantity, unit, checked, ingredient:ingredients(*), ingredient_name, ingredient_id'
     )
     .eq('shopping_list_id', shoppingId)
     .order('ingredient_name', { ascending: true })

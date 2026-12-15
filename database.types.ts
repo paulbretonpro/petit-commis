@@ -348,6 +348,7 @@ export type Database = {
       }
       shopping_list_recipe: {
         Row: {
+          checked: boolean
           created_at: string
           id: number
           ingredient_id: number | null
@@ -357,6 +358,7 @@ export type Database = {
           unit: string | null
         }
         Insert: {
+          checked?: boolean
           created_at?: string
           id?: number
           ingredient_id?: number | null
@@ -366,6 +368,7 @@ export type Database = {
           unit?: string | null
         }
         Update: {
+          checked?: boolean
           created_at?: string
           id?: number
           ingredient_id?: number | null
