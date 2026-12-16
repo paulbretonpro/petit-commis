@@ -3,6 +3,7 @@ import { fr } from '@nuxt/ui/locale'
 </script>
 
 <template>
+  <NuxtPwaManifest />
   <Loader />
   <UApp :locale="fr">
     <NuxtLoadingIndicator />

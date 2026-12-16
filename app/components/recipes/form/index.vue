@@ -166,7 +166,7 @@ const { visible: bottomNav } = useBottomNav()
       :class="
         bottomNav
           ? BOTTOM_NAV_STACK_CLASS
-          : 'fixed inset-x-0 bottom-0 z-10 p-4 bg-default/90 backdrop-blur border-t border-default'
+          : 'fixed inset-x-0 bottom-0 z-10 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] bg-default/90 backdrop-blur border-t border-default'
       "
     >
       <UButton
