@@ -226,6 +226,12 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# Sign-up confirmation email: paste the same subject and HTML in the
+# hosted project (Authentication > Emails > Confirm signup)
+[auth.email.template.confirmation]
+subject = "Confirmez votre adresse email – Petit commis"
+content_path = "./supabase/templates/confirmation.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"
