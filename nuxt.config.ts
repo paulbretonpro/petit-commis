@@ -92,7 +92,12 @@ export default defineNuxtConfig({
       scope: '/',
       display: 'standalone',
       background_color: PWA_SPLASH_COLOR,
-      theme_color: PWA_THEME_COLOR.light,
+      // Left out on purpose: installed on Android, Chrome paints the system
+      // navigation bar with the manifest's theme_color, a single colour for
+      // both themes (a light bar under the dark theme). Without it, the bar
+      // follows the phone's light or dark mode. The status bar still takes
+      // the theme-color meta tags. undefined also drops the plugin's default.
+      theme_color: undefined,
       icons: [
         { src: '/pwa-64x64.png', sizes: '64x64', type: 'image/png' },
         { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
