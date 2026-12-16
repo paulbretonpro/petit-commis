@@ -1,4 +1,4 @@
-import { PWA_THEME_COLOR } from './shared/utils/pwa'
+import { PWA_SPLASH_COLOR, PWA_THEME_COLOR } from './shared/utils/pwa'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -91,7 +91,7 @@ export default defineNuxtConfig({
       start_url: '/home',
       scope: '/',
       display: 'standalone',
-      background_color: PWA_THEME_COLOR.light,
+      background_color: PWA_SPLASH_COLOR,
       theme_color: PWA_THEME_COLOR.light,
       icons: [
         { src: '/pwa-64x64.png', sizes: '64x64', type: 'image/png' },
