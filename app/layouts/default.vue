@@ -7,7 +7,10 @@ const { isMobile } = useDevice()
     <AppHeader />
     <UMain>
       <!-- Room at the bottom for the navigation bar -->
-      <UContainer v-if="isMobile" class="pt-4 pb-28">
+      <UContainer
+        v-if="isMobile"
+        class="pt-4 pb-[calc(7rem+env(safe-area-inset-bottom))]"
+      >
         <slot />
       </UContainer>
 

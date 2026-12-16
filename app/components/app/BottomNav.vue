@@ -34,7 +34,11 @@ const items = computed(() => [
     <div
       aria-hidden="true"
       class="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-default via-default/80 to-transparent"
-      :class="isSubPage ? 'h-44' : 'h-28'"
+      :class="
+        isSubPage
+          ? 'h-[calc(11rem+env(safe-area-inset-bottom))]'
+          : 'h-[calc(7rem+env(safe-area-inset-bottom))]'
+      "
     />
 
     <nav

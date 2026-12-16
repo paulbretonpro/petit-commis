@@ -14,6 +14,7 @@ const user = useSupabaseUser()
         size="xl"
       />
       <HouseholdSettingsCard />
+      <ProfileInstallApp />
 
       <UCard>
         <div class="space-y-4">
