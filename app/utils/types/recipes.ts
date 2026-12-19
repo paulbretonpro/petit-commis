@@ -3,6 +3,7 @@ import {
   RECIPE_MEAL_TYPES,
   type TRecipeMealTag,
 } from '~~/shared/utils/recipe-meal-type'
+import type { IImportedRecipe } from '~~/shared/utils/recipe-import'
 
 export const RECIPE_DEFAULT_NB_PERSONS = 2
 
@@ -81,3 +82,6 @@ export type TRecipeForm = {
 }
 
 export type TRecipeFormValid = z.output<typeof RecipeFormSchema>
+
+/** Answer of `POST /api/recipes/import` */
+export type TImportedRecipe = IImportedRecipe & { imageData: string | null }
