@@ -77,6 +77,8 @@ const { visible: bottomNav } = useBottomNav()
       </UButton>
     </PageHeader>
 
+    <slot name="before" />
+
     <div class="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <RecipesFormImageField
         v-model:file="image"

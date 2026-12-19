@@ -104,3 +104,43 @@ test('supprimer une recette prévue au planning', async ({ page }) => {
     .eq('recipe_id', recipe.id)
   expect(meals).toHaveLength(0)
 })
+
+test('importer une recette HelloFresh dans le formulaire', async ({ page }) => {
+  const link =
+    'https://www.hellofresh.fr/recipes/risotto-au-loup-de-mer-5cfa73b5d8a87100113ef315'
+
+  // HelloFresh n'est pas joignable en CI : on simule la réponse de l'API
+  await page.route('**/api/recipes/import', (route) =>
+    route.fulfill({
+      json: {
+        name: 'Risotto au loup de mer',
+        description: 'Un risotto crémeux.',
+        nbPersons: 2,
+        totalTime: 45,
+        ingredients: ['150 g Riz pour risotto', '2 pièce(s) Loup de mer'],
+        steps: ['Préparez le bouillon.', 'Faites cuire le riz.'],
+        imageUrl: null,
+        sourceUrl: link,
+        imageData: null,
+      },
+    })
+  )
+
+  await page.goto('/recipes/create')
+  const input = page.getByLabel('Lien de la recette HelloFresh')
+
+  // Un lien d'un autre site est refusé avant tout appel
+  await input.fill('https://example.com/recette')
+  await page.getByRole('button', { name: 'Importer' }).click()
+  await expect(page.getByRole('alert')).toContainText('HelloFresh')
+
+  await input.fill(link)
+  await page.getByRole('button', { name: 'Importer' }).click()
+
+  await expect(page.getByText('est importée')).toBeVisible()
+  await expect(page.getByPlaceholder('Ex. Lasagnes de grand-mère')).toHaveValue(
+    'Risotto au loup de mer'
+  )
+  await expect(page.getByText('150 g Riz pour risotto')).toBeVisible()
+  await expect(page.getByText('Faites cuire le riz.')).toBeVisible()
+})
