@@ -20,7 +20,6 @@ onMounted(async () => {
       :recipes
       :loading="skeletonLoading"
     />
-    <LazyRecipesMobileListFilters v-if="isMobile" />
 
     <!-- desktop -->
     <LazyRecipesDesktopList v-else :recipes :loading="skeletonLoading" />

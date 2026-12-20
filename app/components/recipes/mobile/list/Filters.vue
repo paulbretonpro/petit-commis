@@ -7,8 +7,12 @@ const { fetchRecipes } = useSearchRecipes({ paginated: true })
 
 const open = ref(false)
 
+// The search sits beside the button, outside the drawer: not counted here
 const nbSelectedFilters = computed(
-  () => Object.entries(filters.value).filter(([_, filter]) => !!filter).length
+  () =>
+    Object.entries(filters.value).filter(
+      ([key, filter]) => key !== 'search' && !!filter
+    ).length
 )
 
 // Resetting outside of "Appliquer" must refresh the list too
@@ -25,42 +29,19 @@ const handleApply = () => {
 
 <template>
   <UDrawer v-model:open="open">
-    <!-- Above the navigation bar -->
-    <div
-      class="self-end fixed right-6 z-40 bottom-[calc(6rem+env(safe-area-inset-bottom))]"
-    >
-      <UChip :show="nbSelectedFilters > 0" :text="nbSelectedFilters" size="3xl">
-        <UButton
-          block
-          :loading
-          color="primary"
-          icon="material-symbols:filter-list-rounded"
-          class="rounded-full shadow-lg h-16 w-16"
-        />
-      </UChip>
-    </div>
+    <UChip :show="nbSelectedFilters > 0" :text="nbSelectedFilters" size="3xl">
+      <UButton
+        :loading
+        color="neutral"
+        variant="outline"
+        size="xl"
+        icon="material-symbols:filter-list-rounded"
+        aria-label="Filtres"
+      />
+    </UChip>
 
     <template #body>
       <div class="space-y-4">
-        <UFormField label="Nom" help="3 caractères minimum">
-          <UInput
-            v-model="filters.search"
-            placeholder="Ex : Sushis"
-            class="w-full"
-          >
-            <template #trailing>
-              <UButton
-                color="neutral"
-                variant="link"
-                size="sm"
-                icon="i-lucide-circle-x"
-                aria-label="Clear input"
-                @click="filters.search = undefined"
-              />
-            </template>
-          </UInput>
-        </UFormField>
-
         <UFormField label="Catégorie">
           <USelectMenu
             v-model="filters.categoryId"
