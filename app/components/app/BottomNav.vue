@@ -10,7 +10,8 @@ const items = computed(() => [
     label: 'Recettes',
     to: '/recipes',
     icon: 'material-symbols:cookie-outline',
-    active: route.path.startsWith('/recipes'),
+    active:
+      route.path.startsWith('/recipes') && route.path !== '/recipes/create',
   },
   {
     label: 'Planning',
@@ -23,6 +24,14 @@ const items = computed(() => [
     to: '/shopping-list',
     icon: 'material-symbols:shopping-cart-outline-rounded',
     active: route.path.startsWith('/shopping-list'),
+  },
+  {
+    label: 'Créer',
+    to: '/recipes/create',
+    icon: 'material-symbols:add-rounded',
+    active: route.path === '/recipes/create',
+    // The main action: its icon sits in a filled circle
+    action: true,
   },
 ])
 </script>
@@ -60,7 +69,13 @@ const items = computed(() => [
               : 'text-muted'
           "
         >
-          <UIcon :name="item.icon" class="size-6" />
+          <span
+            v-if="item.action"
+            class="flex size-6 items-center justify-center rounded-full bg-primary text-inverted"
+          >
+            <UIcon :name="item.icon" class="size-5" />
+          </span>
+          <UIcon v-else :name="item.icon" class="size-6" />
           {{ item.label }}
         </NuxtLink>
       </div>
