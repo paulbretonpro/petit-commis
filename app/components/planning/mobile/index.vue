@@ -87,6 +87,42 @@ const nextWeek = () => {
   currentWeekDate.value = addDays(currentWeekDate.value, 7)
 }
 
+const thisWeek = startOfWeek(today())
+
+/** Weeks between the shown week and this one: -1 last week, 1 next week */
+const weekOffset = computed(() =>
+  Math.round(startOfWeek(currentWeekDate.value).compare(thisWeek) / 7)
+)
+
+const goToThisWeek = () => {
+  currentWeekDate.value = thisWeek
+}
+
+const dayFormatter = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'short',
+})
+
+/** « 14 déc. – 20 déc. » */
+const weekRange = computed(() => {
+  const days = visibleWeekDays.value
+  const first = days[0]?.day
+  const last = days[days.length - 1]?.day
+  if (!first || !last) return ''
+  const format = (day: CalendarDate) =>
+    dayFormatter.format(day.toDate(getLocalTimeZone()))
+  return `${format(first)} – ${format(last)}`
+})
+
+/** « Cette semaine », « Semaine prochaine », « Dans 3 semaines »… */
+const weekLabel = computed(() => {
+  const offset = weekOffset.value
+  if (offset === 0) return 'Cette semaine'
+  if (offset === 1) return 'Semaine prochaine'
+  if (offset === -1) return 'Semaine dernière'
+  return offset > 0 ? `Dans ${offset} semaines` : `Il y a ${-offset} semaines`
+})
+
 const setRecipeDay = (day: CalendarDate) => {
   selectedDay.value = day
 
@@ -97,18 +133,39 @@ const setRecipeDay = (day: CalendarDate) => {
 <template>
   <div class="space-y-4">
     <!-- Navigation semaine -->
-    <div class="flex items-center justify-between">
+    <div
+      class="flex items-center gap-2 rounded-3xl border border-default bg-elevated/50 px-2 py-3"
+    >
       <UButton
-        icon="material-symbols:arrow-left-alt-rounded"
+        icon="material-symbols:chevron-left-rounded"
+        variant="ghost"
+        color="neutral"
+        size="xl"
+        aria-label="Semaine précédente"
         @click="prevWeek"
       />
-      <div class="text-center text-base font-medium">
-        Semaine du {{ visibleWeekDays[0]?.day.day }}/{{
-          visibleWeekDays[0]?.day.month
-        }}
-      </div>
+      <button
+        type="button"
+        class="flex min-w-0 flex-1 flex-col items-center leading-tight"
+        :class="{ 'cursor-default': weekOffset === 0 }"
+        :aria-label="
+          weekOffset === 0
+            ? `${weekRange}, ${weekLabel}`
+            : `${weekRange}, ${weekLabel}. Revenir à cette semaine`
+        "
+        @click="goToThisWeek"
+      >
+        <span class="text-lg font-medium text-highlighted">
+          {{ weekRange }}
+        </span>
+        <span class="text-sm text-primary">{{ weekLabel }}</span>
+      </button>
       <UButton
-        icon="material-symbols:arrow-right-alt-rounded"
+        icon="material-symbols:chevron-right-rounded"
+        variant="ghost"
+        color="neutral"
+        size="xl"
+        aria-label="Semaine suivante"
         @click="nextWeek"
       />
     </div>
