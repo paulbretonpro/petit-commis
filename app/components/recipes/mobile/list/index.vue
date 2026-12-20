@@ -32,22 +32,27 @@ watch(() => filters.value.search, fetchRecipesDebounce)
 
   <RecipesListSkeleton v-if="loading" mobile />
   <template v-else>
-    <UInput
-      v-model="filters.search"
-      placeholder="Rechercher une recette"
-      icon="material-symbols:search-rounded"
-      size="xl"
-    >
-      <template v-if="filters.search?.length" #trailing>
-        <UButton
-          color="neutral"
-          variant="link"
-          icon="i-lucide-circle-x"
-          aria-label="Clear input"
-          @click="filters.search = undefined"
-        />
-      </template>
-    </UInput>
+    <div class="flex items-center gap-2">
+      <UInput
+        v-model="filters.search"
+        placeholder="Rechercher une recette"
+        icon="material-symbols:search-rounded"
+        size="xl"
+        class="flex-1"
+      >
+        <template v-if="filters.search?.length" #trailing>
+          <UButton
+            color="neutral"
+            variant="link"
+            icon="i-lucide-circle-x"
+            aria-label="Clear input"
+            @click="filters.search = undefined"
+          />
+        </template>
+      </UInput>
+
+      <RecipesMobileListFilters />
+    </div>
 
     <div class="grid grid-cols-1 gap-4">
       <template v-if="recipes.length">
