@@ -229,6 +229,41 @@ test('créer une liste vide puis y ajouter une recette', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: /Pâtes/ })).toHaveCount(1)
 })
 
+test('les recettes du planning sont proposées en premier', async ({ page }) => {
+  const user = await createTestUser('courses-planning')
+  const householdId = await getHouseholdId(user.id)
+  const stamp = Date.now()
+  // Created last, so the recipes page would list it first
+  const planned = await createRecipeWithIngredients(user.id, `Prévue ${stamp}`)
+  await createRecipeWithIngredients(user.id, `Pas prévue ${stamp}`)
+  await planMeal({
+    userId: user.id,
+    householdId,
+    date: isoDate(1),
+    type: 1,
+    recipeId: planned.id,
+  })
+
+  await loginAs(page, user)
+  await page.goto('/shopping-list')
+  await page.getByRole('button', { name: 'Créer une liste' }).click()
+  await page
+    .getByRole('button', { name: 'Ajouter des recettes' })
+    .first()
+    .click()
+
+  const dialog = page.getByRole('dialog', { name: 'Ajouter des recettes' })
+  const plannedSection = dialog.getByRole('region', { name: 'Au planning' })
+  await expect(plannedSection.getByText(`Prévue ${stamp}`)).toBeVisible()
+  await expect(plannedSection.getByText('Demain · Soir')).toBeVisible()
+  const others = dialog.getByRole('region', { name: 'Autres recettes' })
+  await expect(others.getByText(`Pas prévue ${stamp}`)).toBeVisible()
+  // Listed once, in the planned section only
+  await expect(
+    dialog.getByText(`Prévue ${stamp}`, { exact: true })
+  ).toHaveCount(1)
+})
+
 test('supprimer une liste de courses depuis son menu', async ({ page }) => {
   const user = await createTestUser('courses-suppression')
 
