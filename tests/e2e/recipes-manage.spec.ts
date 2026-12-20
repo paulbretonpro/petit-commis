@@ -143,4 +143,8 @@ test('importer une recette HelloFresh dans le formulaire', async ({ page }) => {
   )
   await expect(page.getByText('150 g Riz pour risotto')).toBeVisible()
   await expect(page.getByText('Faites cuire le riz.')).toBeVisible()
+  // The note is the user's own: the import leaves it empty
+  await expect(
+    page.getByPlaceholder('Une astuce, une origine, un accompagnement ?')
+  ).toHaveValue('')
 })

@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import type { TImportedRecipe, TRecipeFormValid } from '~/utils/types/recipes'
-import {
-  importedRecipeToContent,
-  importedRecipeToDescription,
-} from '~~/shared/utils/recipe-import'
+import { importedRecipeToContent } from '~~/shared/utils/recipe-import'
 
 const toast = useToast()
 const route = useRoute()
@@ -22,7 +19,7 @@ const dataUrlToFile = async (dataUrl: string, name: string) => {
 const onImported = async (recipe: TImportedRecipe) => {
   state.name = recipe.name
   state.nbPersons = recipe.nbPersons ?? state.nbPersons
-  state.description = importedRecipeToDescription(recipe)
+  // La note reste à l'utilisateur : l'import ne la remplit pas
   state.content = importedRecipeToContent(recipe)
 
   if (recipe.imageData) {

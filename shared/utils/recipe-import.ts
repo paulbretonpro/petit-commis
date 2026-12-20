@@ -190,13 +190,3 @@ export const importedRecipeToContent = (recipe: IImportedRecipe) => {
 
   return `### Ingrédients :\n\n${ingredients}\n\n### Étapes :\n\n${steps}\n`
 }
-
-/** Note of the recipe: the site's description, the time and the source link */
-export const importedRecipeToDescription = (recipe: IImportedRecipe) => {
-  const lines = [
-    recipe.description,
-    recipe.totalTime ? `Temps total : ${recipe.totalTime} min` : null,
-    `Source : ${recipe.sourceUrl}`,
-  ]
-  return lines.filter(Boolean).join('\n\n')
-}
