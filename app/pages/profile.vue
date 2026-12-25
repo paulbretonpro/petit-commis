@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 const { logout } = useAppSettings()
 const user = useSupabaseUser()
+const { appVersion } = useRuntimeConfig().public
 </script>
 
 <template>
@@ -8,11 +9,7 @@ const user = useSupabaseUser()
     <PageHeader title="Mes préférences" root />
 
     <div class="mx-auto space-y-6 w-full md:w-1/2">
-      <UUser
-        :name="user?.email"
-        :avatar="{ alt: user?.email }"
-        size="xl"
-      />
+      <UUser :name="user?.email" :avatar="{ alt: user?.email }" size="xl" />
       <HouseholdSettingsCard />
       <ProfileInstallApp />
 
@@ -34,6 +31,8 @@ const user = useSupabaseUser()
           >
         </div>
       </UCard>
+
+      <p class="text-center text-sm text-muted">Version {{ appVersion }}</p>
     </div>
   </div>
 </template>

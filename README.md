@@ -72,4 +72,15 @@ yarn preview
 bun run preview
 ```
 
+## Versions
+
+The version shown on the profile page is the `version` of `package.json`. Bump it in each pull request that users will notice:
+
+```bash
+npm version minor --no-git-tag-version # new feature
+npm version patch --no-git-tag-version # fix
+```
+
+Once merged on `master`, the `Tag version` workflow creates the matching git tag (`v1.2.0`).
+
 Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
