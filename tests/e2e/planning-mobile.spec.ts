@@ -42,3 +42,23 @@ test('sur mobile, toucher un jour ouvre son édition', async ({ page }) => {
   await page.getByText(recipeName).click()
   await expect(page.getByRole('dialog', { name: 'Modifier' })).toBeVisible()
 })
+
+test('sur mobile, naviguer entre les semaines', async ({ page }) => {
+  const user = await createTestUser('planning-semaines')
+
+  await loginAs(page, user)
+  await page.goto('/planning')
+  await expect(page.getByText('Cette semaine')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Semaine suivante' }).click()
+  await expect(page.getByText('Semaine prochaine')).toBeVisible()
+  await page.getByRole('button', { name: 'Semaine suivante' }).click()
+  await expect(page.getByText('Dans 2 semaines')).toBeVisible()
+
+  // Touching the dates comes back to this week
+  await page.getByRole('button', { name: /Revenir à cette semaine/ }).click()
+  await expect(page.getByText('Cette semaine')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Semaine précédente' }).click()
+  await expect(page.getByText('Semaine dernière')).toBeVisible()
+})
