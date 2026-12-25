@@ -194,7 +194,9 @@ onMounted(fetchPlannedDays)
     </template>
   </div>
 
-  <LazyPlanningModalEditPlanning
+  <!-- Not lazy: an app left open across a deployment can no longer load the
+       old build files, and touching a day would do nothing -->
+  <PlanningModalEditPlanning
     v-if="selectedDay"
     v-model="openEditDay"
     :day="selectedDay"

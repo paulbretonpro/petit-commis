@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UDrawer, UModal } from '#components'
 import type { CalendarDate } from '@internationalized/date'
 import type { IPlanning } from '~~/server/api/planning/type'
 
@@ -14,10 +15,18 @@ const emit = defineEmits<{
 
 const toast = useToast()
 
+const open = ref(false)
+
+// Same container as the day editor it opens from: a drawer stacked on the
+// day's one on a phone, a modal elsewhere
+const { isMobile } = useDevice()
+const container = computed(() => (isMobile.value ? UDrawer : UModal))
+const containerProps = computed(() => (isMobile.value ? { nested: true } : {}))
+
 const newNote = ref<string | undefined>(props.planning?.note)
 const loading = ref(false)
 
-const handleAddNote = async (close: () => void) => {
+const handleAddNote = async () => {
   loading.value = true
   try {
     if (props.planning?.id) {
@@ -39,7 +48,7 @@ const handleAddNote = async (close: () => void) => {
     }
 
     emit('note-has-created')
-    close()
+    open.value = false
   } catch {
     toast.add({
       title: 'Note non enregistrée',
@@ -54,26 +63,31 @@ const handleAddNote = async (close: () => void) => {
 </script>
 
 <template>
-  <UModal title="Ajouter une note">
+  <component
+    :is="container"
+    v-model:open="open"
+    title="Ajouter une note"
+    v-bind="containerProps"
+  >
     <UButton
       icon="material-symbols-light:add-notes-outline-rounded"
+      aria-label="Ajouter une note"
       variant="ghost"
     />
 
     <template #body>
       <UTextarea v-model="newNote" placeholder="Note" class="w-full" />
     </template>
-    <template #footer="{ close }">
-      <div class="grid grid-cols-2 gap-4 w-full">
-        <UButton variant="ghost" block @click="close">Annuler</UButton>
-        <UButton
-          :disabled="!newNote"
-          block
-          :loading
-          @click="handleAddNote(close)"
+    <template #footer>
+      <div
+        class="grid grid-cols-2 gap-4 w-full"
+        :class="{ 'pb-[env(safe-area-inset-bottom)]': isMobile }"
+      >
+        <UButton variant="ghost" block @click="open = false">Annuler</UButton>
+        <UButton :disabled="!newNote" block :loading @click="handleAddNote"
           >Confirmer</UButton
         >
       </div>
     </template>
-  </UModal>
+  </component>
 </template>
