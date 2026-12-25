@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import type { CalendarDate } from '@internationalized/date'
 import type { IPlanning } from '~~/server/api/planning/type'
+import type { IRecipe } from '~~/server/api/recipes/type'
 
 const props = defineProps<{
   day: CalendarDate
   planning: IPlanning | undefined
   type: number
+  /** Recipes offered for this meal */
+  recipes: IRecipe[]
+  loadingRecipes: boolean
 }>()
 
 const emit = defineEmits<{
@@ -15,15 +19,6 @@ const emit = defineEmits<{
 const toast = useToast()
 
 const loading = ref(false)
-const searchRecipe = ref<string>()
-
-const { fetchRecipes, recipes } = useSearchRecipes()
-
-watch(searchRecipe, async () => {
-  loading.value = true
-  await fetchRecipes()
-  loading.value = false
-})
 
 const handleAddRecipeToPlanning = async (recipeId: number) => {
   loading.value = true
@@ -99,8 +94,7 @@ const handleDeletePlannedRecipe = async () => {
       <!-- Sélection d'un repas ou d'une note -->
       <div v-else class="flex gap-4 items-center">
         <USelectMenu
-          v-model:search-term="searchRecipe"
-          :loading
+          :loading="loading || loadingRecipes"
           :items="recipes"
           value-key="id"
           label-key="name"

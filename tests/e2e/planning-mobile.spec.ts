@@ -43,6 +43,46 @@ test('sur mobile, toucher un jour ouvre son édition', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Modifier' })).toBeVisible()
 })
 
+test('sur mobile, ajouter un repas le midi et le soir', async ({
+  page,
+  context,
+}) => {
+  const user = await createTestUser('planning-ajout')
+  const lunchName = `Midi ${Date.now()}`
+  const dinnerName = `Dîner ${Date.now()}`
+  await createRecipeWithIngredients(user.id, lunchName)
+  await createRecipeWithIngredients(user.id, dinnerName)
+
+  await loginAs(page, user)
+  await page.goto('/planning')
+  await expect(page.getByText('Aucun repas prévu cette semaine')).toBeVisible()
+  await page.waitForLoadState('networkidle')
+
+  // The app stays open while a new deployment replaces the build files:
+  // touching a day must not need any of them
+  await context.route('**/_nuxt/**', (route) => route.fulfill({ status: 404 }))
+  await page.getByText("Aujourd'hui").click()
+
+  const modal = page.getByRole('dialog', { name: 'Modifier' })
+  for (const [meal, name] of [
+    ['Midi', lunchName],
+    ['Soir', dinnerName],
+  ] as const) {
+    const slot = modal.locator('div.rounded').filter({
+      has: page.getByText(meal, { exact: true }),
+    })
+    // Every recipe is offered, without typing a search first
+    await slot.getByText('Ajouter une recette').click()
+    await page.getByRole('option', { name }).click()
+    await expect(slot.getByText(name)).toBeVisible()
+  }
+
+  await page.keyboard.press('Escape')
+  await expect(modal).toBeHidden()
+  await expect(page.getByText(lunchName)).toBeVisible()
+  await expect(page.getByText(dinnerName)).toBeVisible()
+})
+
 test('sur mobile, naviguer entre les semaines', async ({ page }) => {
   const user = await createTestUser('planning-semaines')
 
