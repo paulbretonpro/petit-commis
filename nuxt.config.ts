@@ -1,3 +1,4 @@
+import { version } from './package.json'
 import { PWA_SPLASH_COLOR, PWA_THEME_COLOR } from './shared/utils/pwa'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -55,6 +56,10 @@ export default defineNuxtConfig({
       // Only generate the CSS of the Nuxt UI components the app uses
       componentDetection: true,
     },
+  },
+  runtimeConfig: {
+    // Shown on the profile page
+    public: { appVersion: version },
   },
   routeRules: {
     '/home': { ssr: false },
