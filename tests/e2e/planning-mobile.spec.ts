@@ -63,12 +63,12 @@ test('sur mobile, ajouter un repas le midi et le soir', async ({
   await context.route('**/_nuxt/**', (route) => route.fulfill({ status: 404 }))
   await page.getByText("Aujourd'hui").click()
 
-  const modal = page.getByRole('dialog', { name: 'Modifier' })
+  const drawer = page.getByRole('dialog', { name: 'Modifier' })
   for (const [meal, name] of [
     ['Midi', lunchName],
     ['Soir', dinnerName],
   ] as const) {
-    const slot = modal.locator('div.rounded').filter({
+    const slot = drawer.locator('div.rounded').filter({
       has: page.getByText(meal, { exact: true }),
     })
     // Every recipe is offered, without typing a search first
@@ -77,10 +77,31 @@ test('sur mobile, ajouter un repas le midi et le soir', async ({
     await expect(slot.getByText(name)).toBeVisible()
   }
 
-  await page.keyboard.press('Escape')
-  await expect(modal).toBeHidden()
+  await drawer.getByRole('button', { name: 'Fermer' }).click()
+  await expect(drawer).toBeHidden()
   await expect(page.getByText(lunchName)).toBeVisible()
   await expect(page.getByText(dinnerName)).toBeVisible()
+})
+
+test('sur mobile, ajouter une note à un jour', async ({ page }) => {
+  const user = await createTestUser('planning-note')
+
+  await loginAs(page, user)
+  await page.goto('/planning')
+  await page.getByText("Aujourd'hui").click()
+
+  const drawer = page.getByRole('dialog', { name: 'Modifier' })
+  await drawer.getByRole('button', { name: 'Ajouter une note' }).first().click()
+
+  const noteDrawer = page.getByRole('dialog', { name: 'Ajouter une note' })
+  await noteDrawer.getByPlaceholder('Note').fill('Restes de la veille')
+  await noteDrawer.getByRole('button', { name: 'Confirmer' }).click()
+  await expect(noteDrawer).toBeHidden()
+
+  await expect(drawer.getByText('Restes de la veille')).toBeVisible()
+  await drawer.getByRole('button', { name: 'Fermer' }).click()
+  await expect(drawer).toBeHidden()
+  await expect(page.getByText('Restes de la veille')).toBeVisible()
 })
 
 test('sur mobile, naviguer entre les semaines', async ({ page }) => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UDrawer, UModal } from '#components'
 import type { CalendarDate } from '@internationalized/date'
 import type { IPlanning } from '~~/server/api/planning/type'
 import type { IRecipe } from '~~/server/api/recipes/type'
@@ -22,6 +23,10 @@ enum PlanningTypeEnum {
 }
 
 const toast = useToast()
+
+// A drawer from the bottom on a phone, a centered modal elsewhere
+const { isMobile } = useDevice()
+const container = computed(() => (isMobile.value ? UDrawer : UModal))
 
 const allRecipes = ref<IRecipe[]>([])
 const loadingRecipes = ref(false)
@@ -53,7 +58,7 @@ watch(
 </script>
 
 <template>
-  <UModal v-model:open="open" title="Modifier">
+  <component :is="container" v-model:open="open" title="Modifier">
     <template #body>
       <div class="flex flex-col gap-4">
         <PlanningCardRecipeDay
@@ -75,5 +80,17 @@ watch(
         />
       </div>
     </template>
-  </UModal>
+
+    <template v-if="isMobile" #footer>
+      <UButton
+        label="Fermer"
+        size="xl"
+        variant="outline"
+        color="neutral"
+        block
+        class="mb-[env(safe-area-inset-bottom)]"
+        @click="open = false"
+      />
+    </template>
+  </component>
 </template>
